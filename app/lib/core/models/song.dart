@@ -1,0 +1,109 @@
+/// Domain models for the songbook.
+library;
+
+import 'dart:convert';
+
+class SongSummary {
+  const SongSummary({
+    required this.number,
+    required this.idx,
+    required this.title,
+    required this.key,
+    required this.tempo,
+    required this.tags,
+    required this.isFavorite,
+    this.score,
+  });
+
+  final int number;
+  final String idx;
+  final String title;
+  final String key;
+  final int tempo;
+  final List<String> tags;
+  final bool isFavorite;
+
+  /// Relevance score when the item comes from a search.
+  final double? score;
+
+  SongSummary copyWith({bool? isFavorite, double? score}) => SongSummary(
+        number: number,
+        idx: idx,
+        title: title,
+        key: key,
+        tempo: tempo,
+        tags: tags,
+        isFavorite: isFavorite ?? this.isFavorite,
+        score: score ?? this.score,
+      );
+}
+
+class Stanza {
+  const Stanza({required this.type, required this.text});
+
+  final String type;
+  final String text;
+
+  bool get isRefrain => type == 'refrain';
+
+  List<String> get lines => text.split('\n');
+}
+
+class SongDetail {
+  const SongDetail({
+    required this.summary,
+    required this.stanzas,
+    required this.chords,
+    required this.meter,
+    required this.language,
+  });
+
+  final SongSummary summary;
+  final List<Stanza> stanzas;
+  final List<String> chords;
+  final String meter;
+  final String language;
+
+  int get number => summary.number;
+  String get title => summary.title;
+  String get key => summary.key;
+}
+
+class SetlistSummary {
+  const SetlistSummary({
+    required this.id,
+    required this.title,
+    required this.count,
+    required this.isPublic,
+  });
+
+  final int id;
+  final String title;
+  final int count;
+  final bool isPublic;
+}
+
+class SetlistItem {
+  const SetlistItem({
+    required this.songNumber,
+    required this.title,
+    required this.key,
+    required this.position,
+  });
+
+  final int songNumber;
+  final String title;
+  final String key;
+  final int position;
+}
+
+List<String> parseChords(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is List) return decoded.map((e) => e.toString()).toList();
+  } on FormatException {
+    // fall through
+  }
+  return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+}

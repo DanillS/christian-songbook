@@ -1,0 +1,20 @@
+{
+  "id": "texts-ru-demo",
+  "kind": "texts",
+  "version": "86aac9261c7a",
+  "schema": 1,
+  "created_at": "2026-12-02T18:35:45Z",
+  "bytes": 180224,
+  "files": [
+    {
+      "path": "songs.sqlite",
+      "sha256": "86aac9261c7a3eee34168d038aec7ffff56a6639180537319a6a6a91ddcd1182",
+      "bytes": 180224
+    }
+  ],
+  "ai": {
+    "model": "tfidf-local",
+    "version": "1.0.0",
+    "note": "Sparse TF-IDF weights live in songs.sqlite (song_term/term_idf). ONNX encoder can be plugged in later without changing the format."
+  }
+}
