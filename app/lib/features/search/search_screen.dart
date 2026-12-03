@@ -128,6 +128,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     );
   }
 
+  String _resultLabel(SearchOutcome result) {
+    final terms = result.terms.take(5).join(', ');
+    final suffix = terms.isEmpty ? '' : ' · $terms';
+    return switch (result.engine) {
+      SemanticEngine.onnx => 'Смысловой поиск (rubert-tiny2)$suffix',
+      SemanticEngine.tfidf => 'Гибрид: слова + TF-IDF$suffix',
+      SemanticEngine.none => 'Поиск по словам$suffix',
+    };
+  }
+
   Widget _buildBody(ThemeData theme) {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -161,9 +171,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
             child: Text(
-              result.semantic
-                  ? 'Гибридный поиск: слова + смысл (${result.terms.take(5).join(', ')})'
-                  : 'Поиск по словам: ${result.terms.take(5).join(', ')}',
+              _resultLabel(result),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

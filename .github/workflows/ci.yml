@@ -13,12 +13,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install semantic deps
+        run: pip install numpy onnxruntime
       - name: Validate catalog
         working-directory: content_cli
         run: PYTHONPATH=src python -m songbook_cli.cli validate --catalog ../content/demo/catalog.json
       - name: Build seed
         working-directory: content_cli
-        run: PYTHONPATH=src python -m songbook_cli.cli build --catalog ../content/demo/catalog.json --out ../app/assets/seed --audio-out ../app/assets/audio
+        run: >
+          PYTHONPATH=src python -m songbook_cli.cli build
+          --catalog ../content/demo/catalog.json
+          --out ../app/assets/seed
+          --audio-out ../app/assets/audio
+          --model ../app/assets/models/rubert-tiny2-int8.onnx
+          --vocab ../app/assets/models/vocab.txt
 
   app:
     runs-on: ubuntu-latest
@@ -31,9 +39,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install semantic deps
+        run: pip install numpy onnxruntime
       - name: Build content
         working-directory: content_cli
-        run: PYTHONPATH=src python -m songbook_cli.cli build --catalog ../content/demo/catalog.json --out ../app/assets/seed --audio-out ../app/assets/audio
+        run: >
+          PYTHONPATH=src python -m songbook_cli.cli build
+          --catalog ../content/demo/catalog.json
+          --out ../app/assets/seed
+          --audio-out ../app/assets/audio
+          --model ../app/assets/models/rubert-tiny2-int8.onnx
+          --vocab ../app/assets/models/vocab.txt
       - name: Analyze
         working-directory: app
         run: flutter analyze

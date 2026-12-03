@@ -10,6 +10,7 @@ import '../core/repos/favorite_repository.dart';
 import '../core/repos/setlist_repository.dart';
 import '../core/repos/song_repository.dart';
 import '../core/repos/submission_repository.dart';
+import '../core/search/embedding_model.dart';
 import '../core/sync/sync_service.dart';
 
 export '../core/api/server_session.dart' show ServerSession, serverSessionProvider;
@@ -18,7 +19,10 @@ export '../core/api/server_session.dart' show ServerSession, serverSessionProvid
 final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError());
 
 final songRepositoryProvider = Provider<SongRepository>(
-  (ref) => SongRepository(ref.watch(databaseProvider)),
+  (ref) => SongRepository(
+    ref.watch(databaseProvider),
+    queryEncoder: EmbeddingService.instance,
+  ),
 );
 
 final favoriteRepositoryProvider = Provider<FavoriteRepository>(

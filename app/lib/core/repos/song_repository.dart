@@ -2,12 +2,18 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:sqlite3/sqlite3.dart';
 
 import '../db/app_database.dart';
 import '../models/song.dart';
+import '../search/query_encoder.dart';
 import '../search/text.dart';
+import '../search/vectors.dart';
+
+/// Which engine produced the semantic part of a result set.
+enum SemanticEngine { none, tfidf, onnx }
 
 class SearchOutcome {
   const SearchOutcome({
@@ -15,22 +21,34 @@ class SearchOutcome {
     required this.terms,
     required this.semantic,
     required this.elapsedMicros,
+    this.engine = SemanticEngine.none,
   });
 
   final List<SongSummary> items;
   final List<String> terms;
   final bool semantic;
   final int elapsedMicros;
+  final SemanticEngine engine;
+}
+
+class _SongVector {
+  const _SongVector(this.number, this.vector);
+
+  final int number;
+  final Float32List vector;
 }
 
 class SongRepository {
-  SongRepository(this._database) {
+  SongRepository(this._database, {QueryEncoder? queryEncoder})
+      : _queryEncoder = queryEncoder {
     _database.db.execute(
       'CREATE TEMP TABLE IF NOT EXISTS q_terms (term TEXT PRIMARY KEY, w REAL NOT NULL)',
     );
   }
 
   final AppDatabase _database;
+  final QueryEncoder? _queryEncoder;
+  List<_SongVector>? _songVectors;
 
   Database get _db => _database.db;
 
@@ -119,7 +137,7 @@ class SongRepository {
     return _mapSummaries(rows);
   }
 
-  /// Hybrid search: FTS5 (lexical) + TF-IDF cosine (semantic-ish), merged.
+  /// Hybrid search: FTS5 (lexical) + TF-IDF + dense rubert-tiny2 embeddings.
   Future<SearchOutcome> search(String query, {bool semantic = true}) async {
     final watch = Stopwatch()..start();
 
@@ -138,35 +156,54 @@ class SongRepository {
     }
 
     final terms = tokenize(query);
-    if (terms.isEmpty) {
-      return SearchOutcome(
-        items: const [],
-        terms: terms,
-        semantic: semantic,
-        elapsedMicros: watch.elapsedMicroseconds,
-      );
+    final ftsScores = _ftsScores(terms);
+    final tfidfScores =
+        semantic && terms.isNotEmpty ? _vectorScores(terms) : const <int, double>{};
+
+    var engine = SemanticEngine.none;
+    var denseScores = const <int, double>{};
+    if (semantic && _queryEncoder != null) {
+      final queryVector = await _queryEncoder.embedQuery(query);
+      if (queryVector != null && queryVector.isNotEmpty) {
+        denseScores = _denseScores(queryVector);
+        if (denseScores.isNotEmpty) engine = SemanticEngine.onnx;
+      }
+    }
+    if (engine == SemanticEngine.none && tfidfScores.isNotEmpty) {
+      engine = SemanticEngine.tfidf;
     }
 
-    final ftsScores = _ftsScores(terms);
-    final vectorScores = semantic ? _vectorScores(terms) : const <int, double>{};
-
-    final ids = <int>{...ftsScores.keys, ...vectorScores.keys}.toList();
+    final ids = <int>{
+      ...ftsScores.keys,
+      ...tfidfScores.keys,
+      ...denseScores.keys,
+    }.toList();
     if (ids.isEmpty) {
       return SearchOutcome(
         items: const [],
         terms: terms,
         semantic: semantic,
+        engine: engine,
         elapsedMicros: watch.elapsedMicroseconds,
       );
     }
 
     final summaries = _summariesByIds(ids);
     final ranked = <SongSummary>[];
+    final denseMean = denseScores.isEmpty
+        ? 0.0
+        : denseScores.values.reduce((a, b) => a + b) / denseScores.length;
 
     for (final song in summaries) {
       final lexical = ftsScores[song.number] ?? 0;
-      final cosine = vectorScores[song.number] ?? 0;
-      final score = semantic ? 0.6 * cosine + 0.4 * lexical : lexical;
+      final sparse = tfidfScores[song.number] ?? 0;
+      final dense = _calibratedDense(denseScores[song.number] ?? 0, denseMean);
+
+      final score = switch (engine) {
+        SemanticEngine.onnx => 0.55 * dense + 0.25 * sparse + 0.20 * lexical,
+        SemanticEngine.tfidf => 0.6 * sparse + 0.4 * lexical,
+        SemanticEngine.none => lexical,
+      };
       ranked.add(song.copyWith(score: score));
     }
 
@@ -176,8 +213,52 @@ class SongRepository {
       items: ranked.take(60).toList(),
       terms: terms,
       semantic: semantic,
+      engine: engine,
       elapsedMicros: watch.elapsedMicroseconds,
     );
+  }
+
+  /// Removes the shared "Christian song" baseline and maps the rest to 0..1.
+  ///
+  /// Query-to-song cosines sit around 0.4 while song-to-song cosines are ~0.75,
+  /// so an absolute threshold would mark every song as relevant. Subtracting
+  /// the per-query mean keeps the ranking meaningful.
+  double _calibratedDense(double cosine, double mean) {
+    const span = 0.20;
+    return ((cosine - mean) / span).clamp(0.0, 1.0);
+  }
+
+  Map<int, double> _denseScores(Float32List queryVector) {
+    final vectors = _loadSongVectors();
+    if (vectors.isEmpty) return const {};
+    final result = <int, double>{};
+    for (final item in vectors) {
+      result[item.number] = cosineSimilarity(queryVector, item.vector);
+    }
+    return result;
+  }
+
+  List<_SongVector> _loadSongVectors() {
+    final cached = _songVectors;
+    if (cached != null) return cached;
+
+    final ResultSet rows;
+    try {
+      rows = _db.select('SELECT song_id, dim, vector FROM song_embedding');
+    } on SqliteException {
+      return _songVectors = const [];
+    }
+
+    final vectors = <_SongVector>[];
+    for (final row in rows) {
+      final blob = row['vector'];
+      if (blob is! Uint8List) continue;
+      final dim = row['dim'] as int;
+      final vector = float32FromBlob(blob);
+      if (vector.length != dim || vector.isEmpty) continue;
+      vectors.add(_SongVector(row['song_id'] as int, vector));
+    }
+    return _songVectors = vectors;
   }
 
   Map<int, double> _ftsScores(List<String> terms) {

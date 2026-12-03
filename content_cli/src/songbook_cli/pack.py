@@ -16,6 +16,8 @@ def build_manifest(
     kind: str = "texts",
     version: str | None = None,
     root: Path | None = None,
+    ai_model: str = "tfidf-local",
+    ai_dim: int | None = None,
 ) -> dict:
     entries = []
     for path in files:
@@ -39,10 +41,12 @@ def build_manifest(
         "bytes": sum(entry["bytes"] for entry in entries),
         "files": entries,
         "ai": {
-            "model": "tfidf-local",
+            "model": ai_model,
+            "dim": ai_dim or 0,
             "version": "1.0.0",
             "note": "Sparse TF-IDF weights live in songs.sqlite (song_term/term_idf). "
-            "ONNX encoder can be plugged in later without changing the format.",
+            "Dense vectors (song_embedding) are produced by the int8 rubert-tiny2 "
+            "ONNX encoder; the app falls back to TF-IDF when the runtime is unavailable.",
         },
     }
 

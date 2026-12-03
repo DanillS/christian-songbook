@@ -40,6 +40,26 @@ void main() {
     expect(detail!.audioAsset, isNotNull);
     expect(detail.audioAsset, contains('assets/audio/'));
 
+    final vectors =
+        database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
+    expect(vectors, all.length);
+
     expect(await favorites.isFavorite(4), isTrue);
+  });
+
+  test('a 0.2 database gets the embedding table on open and vectors on refresh', () {
+    database.db.execute('DROP TABLE song_embedding');
+    database.close();
+
+    database = AppDatabase.openFile(File('${tempDir.path}/app.sqlite'));
+    final table = database.db.select(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'song_embedding'",
+    );
+    expect(table, isNotEmpty);
+
+    database.refreshContent(seed.path);
+    final vectors =
+        database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
+    expect(vectors, greaterThanOrEqualTo(10));
   });
 }

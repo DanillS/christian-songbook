@@ -9,6 +9,9 @@ description = "Content pipeline for the Christian songbook app: catalog -> seed 
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+semantic = ["numpy>=1.26", "onnxruntime>=1.17"]
+
 [project.scripts]
 songbook = "songbook_cli.cli:main"
 

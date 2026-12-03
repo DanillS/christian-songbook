@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -25,6 +26,31 @@ def _cmd_build(args: argparse.Namespace) -> int:
     catalog = load_catalog(Path(args.catalog))
     out_dir = Path(args.out)
 
+    model_path = Path(args.model) if args.model else None
+    vocab_path = Path(args.vocab) if args.vocab else None
+    if model_path is not None and vocab_path is None:
+        sibling = model_path.with_name("vocab.txt")
+        if sibling.exists():
+            vocab_path = sibling
+    if model_path is not None and (not model_path.exists() or vocab_path is None or not vocab_path.exists()):
+        print(
+            f"warning: embeddings skipped (model={model_path}, vocab={vocab_path})",
+            file=sys.stderr,
+        )
+        model_path = None
+        vocab_path = None
+    if model_path is not None and (
+        importlib.util.find_spec("onnxruntime") is None
+        or importlib.util.find_spec("numpy") is None
+    ):
+        print(
+            "warning: embeddings skipped, install content_cli[semantic] "
+            "(onnxruntime + numpy)",
+            file=sys.stderr,
+        )
+        model_path = None
+        vocab_path = None
+
     audio_names: dict[int, str] = {}
     extra_files: list[Path] = []
     if args.audio_out:
@@ -36,7 +62,14 @@ def _cmd_build(args: argparse.Namespace) -> int:
             audio_names[number] = f"assets/audio/{path.name}"
             extra_files.append(path)
 
-    db_path = build_seed(catalog, out_dir, audio_names=audio_names)
+    db_path = build_seed(
+        catalog,
+        out_dir,
+        audio_names=audio_names,
+        model_path=model_path,
+        vocab_path=vocab_path,
+        embedding_length=args.embedding_length,
+    )
 
     manifest = build_manifest(
         [db_path, *extra_files],
@@ -44,6 +77,8 @@ def _cmd_build(args: argparse.Namespace) -> int:
         kind="texts+audio" if extra_files else "texts",
         version=args.version,
         root=out_dir.parent.parent if extra_files else out_dir,
+        ai_model="rubert-tiny2-int8" if model_path else "tfidf-local",
+        ai_dim=312 if model_path else None,
     )
     manifest_path = Path(args.manifest) if args.manifest else out_dir / "pack.json"
     write_manifest(manifest, manifest_path)
@@ -78,6 +113,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("--version", default=None)
     p_build.add_argument("--manifest", default=None)
     p_build.add_argument("--audio-out", default=None, help="generate offline demo audio into this directory")
+    p_build.add_argument("--model", default=None, help="int8 ONNX sentence encoder (enables semantic search)")
+    p_build.add_argument("--vocab", default=None, help="WordPiece vocab.txt for the encoder")
+    p_build.add_argument("--embedding-length", type=int, default=160, help="tokens per song embedding")
     p_build.set_defaults(func=_cmd_build)
 
     p_stats = sub.add_parser("stats", help="print database statistics")

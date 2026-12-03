@@ -4,8 +4,10 @@
 
 1. **Офлайн — норма.** Приложение стартует и работает без сети: тексты, аудио, индекс и пользовательские данные лежат на устройстве.
 2. **Один источник правды на клиенте.** UI читает только из локальной БД, сеть только пишет в неё.
-3. **Ноль обязательных платежей.** Поиск «по смыслу» считается на устройстве (TF-IDF, позже ONNX-эмбеддинги). Сервер — бесплатный tier Cloudflare.
-4. **Тяжёлое — один раз.** Индекс каталога и демо-аудио собираются на ПК при выпуске контента, телефон считает только запрос.
+3. **Ноль обязательных платежей.** Поиск «по смыслу» считается на устройстве
+   (ONNX `rubert-tiny2` int8 + TF-IDF fallback). Сервер — бесплатный tier Cloudflare.
+4. **Тяжёлое — один раз.** Индекс каталога, векторы песен и демо-аудио собираются на ПК
+   при выпуске контента, телефон считает только запрос.
 
 ## 2. Слои приложения
 
@@ -18,11 +20,12 @@ core/api/*       ApiClient, ServerSession (SharedPreferences)
      │
 core/db/AppDatabase (sqlite3 + FTS5 + миграции)
      │
-assets/seed/songs.sqlite, assets/audio/*.wav  ← content_cli (Python)
+assets/seed/songs.sqlite, assets/audio/*.wav, assets/models/*.onnx  ← content_cli (Python)
 ```
 
 - `core/models` — доменные модели (`SongSummary`, `SongDetail`, `Stanza`, сетлисты).
-- `core/search` — токенизация/стемминг, FTS-запросы, транспонирование аккордов.
+- `core/search` — токенизация/стемминг, WordPiece-токенизатор, ONNX-энкодер,
+  векторная математика, FTS-запросы, транспонирование аккордов.
 - `core/providers.dart` — DI, реактивные провайдеры Riverpod, `SyncController`.
 - `app/` — тема, роутер (go_router, `StatefulShellRoute`), `MaterialApp`.
 - `features/` — библиотека, поиск, песня, избранное, сборники, заявки, настройки, оболочка.
@@ -35,6 +38,7 @@ assets/seed/songs.sqlite, assets/audio/*.wav  ← content_cli (Python)
 | `stanza` | куплеты/припевы по порядку (`stanza` / `refrain` / `bridge`) |
 | `tag`, `song_tag` | темы («пасха», «молитва», …) |
 | `song_term`, `term_idf`, `song_norm` | разреженный TF-IDF индекс |
+| `song_embedding` | плотный вектор песни: 312 float32 (little-endian), ONNX `rubert-tiny2` |
 | `song_fts` | FTS5 (unicode61) по названию и тексту |
 | `favorite` | избранное |
 | `collection`, `collection_item` | личные сборники, порядок песен, **`remote_id`** для синка |

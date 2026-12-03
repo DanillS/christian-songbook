@@ -80,6 +80,13 @@ CREATE TABLE IF NOT EXISTS song_norm (
   norm    REAL NOT NULL
 );
 
+-- Dense sentence embedding (rubert-tiny2, 312 float32 per song), little-endian.
+CREATE TABLE IF NOT EXISTS song_embedding (
+  song_id INTEGER PRIMARY KEY REFERENCES song(id) ON DELETE CASCADE,
+  dim     INTEGER NOT NULL,
+  vector  BLOB    NOT NULL
+);
+
 CREATE VIRTUAL TABLE IF NOT EXISTS song_fts USING fts5(
   title,
   body,
@@ -164,12 +171,53 @@ def tfidf_tables(conn: sqlite3.Connection, catalog: Catalog) -> None:
         )
 
 
+def embedding_tables(
+    conn: sqlite3.Connection,
+    catalog: Catalog,
+    model_path: Path,
+    vocab_path: Path,
+    *,
+    max_length: int = 160,
+) -> int:
+    """Adds dense rubert-tiny2 embeddings for every song."""
+    from .semantic import EmbeddingModel, song_embeddings
+
+    model = EmbeddingModel(model_path, vocab_path)
+    vectors = song_embeddings(
+        model,
+        [song.title for song in catalog.songs],
+        [song.tags for song in catalog.songs],
+        [song.body for song in catalog.songs],
+        max_length=max_length,
+    )
+    rows = [
+        (song.number, int(vectors.shape[1]), vectors[index].tobytes())
+        for index, song in enumerate(catalog.songs)
+    ]
+    conn.executemany(
+        "INSERT OR REPLACE INTO song_embedding(song_id, dim, vector) VALUES (?, ?, ?)",
+        rows,
+    )
+    conn.executemany(
+        "INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)",
+        [
+            ("ai_model", "rubert-tiny2-int8"),
+            ("ai_dim", str(vectors.shape[1])),
+            ("ai_length", str(max_length)),
+        ],
+    )
+    return len(rows)
+
+
 def build_seed(
     catalog: Catalog,
     out_dir: Path,
     *,
     db_name: str = "songs.sqlite",
     audio_names: dict[int, str] | None = None,
+    model_path: Path | None = None,
+    vocab_path: Path | None = None,
+    embedding_length: int = 160,
 ) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     db_path = out_dir / db_name
@@ -244,6 +292,16 @@ def build_seed(
             )
 
         tfidf_tables(conn, catalog)
+        if model_path is not None:
+            if vocab_path is None:
+                raise ValueError("vocab_path is required when model_path is set")
+            embedding_tables(
+                conn,
+                catalog,
+                model_path,
+                vocab_path,
+                max_length=embedding_length,
+            )
         conn.commit()
         conn.execute("VACUUM")
     finally:
@@ -268,6 +326,7 @@ def db_stats(db_path: Path) -> dict[str, int]:
             "stanzas": conn.execute("SELECT COUNT(*) FROM stanza").fetchone()[0],
             "tags": conn.execute("SELECT COUNT(*) FROM tag").fetchone()[0],
             "terms": conn.execute("SELECT COUNT(*) FROM term_idf").fetchone()[0],
+            "embeddings": conn.execute("SELECT COUNT(*) FROM song_embedding").fetchone()[0],
         }
     finally:
         conn.close()

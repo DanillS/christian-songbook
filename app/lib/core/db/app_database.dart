@@ -107,15 +107,31 @@ class AppDatabase {
         }
       });
     });
+
+    // Dense semantic vectors live in the content pack; older databases simply
+    // have no vectors and search falls back to TF-IDF.
+    db.execute('''
+      CREATE TABLE IF NOT EXISTS song_embedding (
+        song_id INTEGER PRIMARY KEY REFERENCES song(id) ON DELETE CASCADE,
+        dim     INTEGER NOT NULL,
+        vector  BLOB    NOT NULL
+      )
+    ''');
   }
 
   /// Replaces content tables from the shipped seed, keeping user tables.
   void refreshContent(String seedPath) {
     db.execute('ATTACH DATABASE ? AS content_seed', [seedPath]);
     try {
+      final seedHasEmbeddings = db.select(
+        "SELECT 1 FROM content_seed.sqlite_master "
+        "WHERE type = 'table' AND name = 'song_embedding'",
+      ).isNotEmpty;
+
       db.execute('BEGIN IMMEDIATE');
       try {
         for (final table in const [
+          'song_embedding',
           'song_tag',
           'song_term',
           'song_norm',
@@ -135,6 +151,12 @@ class AppDatabase {
           'chords, audio, sheet, language, created_at, updated_at, revision '
           'FROM content_seed.song',
         );
+        if (seedHasEmbeddings) {
+          db.execute(
+            'INSERT INTO song_embedding(song_id, dim, vector) '
+            'SELECT song_id, dim, vector FROM content_seed.song_embedding',
+          );
+        }
         db.execute(
           'INSERT INTO stanza(song_id, position, type, text) '
           'SELECT song_id, position, type, text FROM content_seed.stanza',

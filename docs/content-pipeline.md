@@ -41,8 +41,14 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
   --catalog ../content/demo/catalog.json \
   --out ../app/assets/seed \
   --audio-out ../app/assets/audio \
-  --pack-id texts-ru-demo
+  --pack-id texts-ru-demo \
+  --model ../app/assets/models/rubert-tiny2-int8.onnx \
+  --vocab ../app/assets/models/vocab.txt
 ```
+
+`--model` и `--vocab` включают расчёт семантических векторов. Нужны `numpy` и
+`onnxruntime` (`pip install -e "content_cli[semantic]"`). Если их нет, сборка
+предупредит и создаст сид без таблицы `song_embedding` — приложение перейдёт на TF-IDF.
 
 Или из корня: `make content`.
 
@@ -50,15 +56,29 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 
 | Файл | Что внутри |
 |---|---|
-| `app/assets/seed/songs.sqlite` | `song` (+`audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm` |
+| `app/assets/seed/songs.sqlite` | `song` (+`audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm`, `song_embedding` |
 | `app/assets/audio/sb-XXX.wav` | демо-дорожки (синтез по аккордам, 22 кГц, моно) |
-| `app/assets/seed/pack.json` | манифест: версия, размеры, `sha256`, список файлов, версия ИИ-модели |
+| `app/assets/seed/pack.json` | манифест: версия, размеры, `sha256`, список файлов, блок `ai` (модель, размерность) |
 
 Сборка детерминирована: `built_at` фиксирован, аудио синтезируется без случайности,
 поэтому хэш меняется только при изменении контента — это основа дельта-обновлений.
 
 `--audio-out` необязателен: без него собирается только текстовая часть,
 а `song.audio` остаётся `NULL`.
+
+## Семантические векторы
+
+`content_cli/semantic.py` считает эмбеддинги той же int8-моделью, что лежит в
+`app/assets/models/`:
+
+1. токенизация WordPiece (`do_lower_case=false`, максимум 160 токенов);
+2. эмбеддинг «название + темы» и эмбеддинг текста;
+3. смесь `0.75 · title_tags + 0.25 · lyrics`, затем L2-нормировка;
+4. 312 float32 little-endian в `song_embedding(song_id, dim, vector)`.
+
+Векторы входят в SQLite-сид, поэтому на телефоне не нужно ничего считать при
+установке — только вектор запроса. Формат имена модели/размерности попадают в
+`pack.json` (`ai.model`, `ai.dim`), приложение проверяет их при обновлении контента.
 
 ## Проверка
 
@@ -87,5 +107,6 @@ PYTHONPATH=src python3 -m songbook_cli.cli stats --db ../app/assets/seed/songs.s
 ## Будущее расширение
 
 - Ноты: PDF (партии для инструментов) и MusicXML (транспонирование на клиенте).
-- Эмбеддинги: ONNX `rubert-tiny2` → `vectors.f16`; поле `ai.model` в манифесте уже есть.
 - Аудио-пак отдельно от текстового, чтобы не перекачивать тексты при обновлении записей.
+- Оценка recall@10 на реальном каталоге и, при необходимости, модель побольше или
+  дообучение на парах «запрос → песня».

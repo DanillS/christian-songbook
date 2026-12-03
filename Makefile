@@ -3,7 +3,9 @@
 content:
 	cd content_cli && PYTHONPATH=src python3 -m songbook_cli.cli build \
 		--catalog ../content/demo/catalog.json --out ../app/assets/seed \
-		--audio-out ../app/assets/audio --pack-id texts-ru-demo
+		--audio-out ../app/assets/audio --pack-id texts-ru-demo \
+		--model ../app/assets/models/rubert-tiny2-int8.onnx \
+		--vocab ../app/assets/models/vocab.txt
 
 validate-content:
 	cd content_cli && PYTHONPATH=src python3 -m songbook_cli.cli validate \
