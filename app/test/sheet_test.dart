@@ -24,8 +24,8 @@ void main() {
     language: 'ru',
   );
 
-  test('PDF sheet is generated with Cyrillic text', () async {
-    final bytes = await SheetExporter.build(song);
+  test('PDF sheet is generated with Cyrillic text and transposition', () async {
+    final bytes = await SheetExporter.build(song, key: 'A');
 
     expect(bytes.length, greaterThan(1000));
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');

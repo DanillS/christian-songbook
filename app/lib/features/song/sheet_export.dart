@@ -6,18 +6,25 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../../core/models/song.dart';
+import '../../core/search/transpose.dart';
 
 /// Builds an A4 chord sheet (lyrics + chords) and opens the system share sheet.
 class SheetExporter {
   static const String _fontAsset = 'assets/fonts/NotoSans-Regular.ttf';
 
-  static Future<void> share(SongDetail song) async {
-    final bytes = await build(song);
+  static Future<void> share(SongDetail song, {String? key}) async {
+    final bytes = await build(song, key: key);
     await Printing.sharePdf(bytes: bytes, filename: 'song-${song.number}.pdf');
   }
 
   /// Renders the PDF in memory (kept separate from sharing so it is testable).
-  static Future<Uint8List> build(SongDetail song) async {
+  ///
+  /// [key] lets the printed sheet follow the key the user transposed to.
+  static Future<Uint8List> build(SongDetail song, {String? key}) async {
+    final displayKey = key ?? song.key;
+    final chords = displayKey == song.key
+        ? song.chords
+        : transposeProgression(song.chords, fromKey: song.key, toKey: displayKey);
     final font = pw.Font.ttf(await rootBundle.load(_fontAsset));
     final document = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font, italic: font),
@@ -42,7 +49,7 @@ class SheetExporter {
                 ),
                 pw.SizedBox(height: 6),
                 pw.Text(
-                  'Тональность ${song.key} · ${song.summary.tempo} bpm · ${song.meter}',
+                  'Тональность $displayKey · ${song.summary.tempo} bpm · ${song.meter}',
                   style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey800),
                 ),
                 if (song.summary.tags.isNotEmpty)
@@ -54,7 +61,7 @@ class SheetExporter {
             ),
           ),
           pw.SizedBox(height: 12),
-          if (song.chords.isNotEmpty)
+          if (chords.isNotEmpty)
             pw.Container(
               padding: const pw.EdgeInsets.all(8),
               decoration: pw.BoxDecoration(
@@ -62,7 +69,7 @@ class SheetExporter {
                 borderRadius: pw.BorderRadius.circular(4),
               ),
               child: pw.Text(
-                'Аккорды: ${song.chords.join('  –  ')}',
+                'Аккорды: ${chords.join('  –  ')}',
                 style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
               ),
             ),

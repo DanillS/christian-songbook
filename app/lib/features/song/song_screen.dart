@@ -115,7 +115,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                   setState(() => _scale = 1.0);
                 case 'pdf':
                   try {
-                    await SheetExporter.share(song);
+                    await SheetExporter.share(song, key: displayedKey);
                   } catch (error) {
                     if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
