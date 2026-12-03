@@ -5,6 +5,8 @@ import '../../core/models/song.dart';
 import '../../core/providers.dart';
 import '../../core/search/transpose.dart';
 import '../../widgets/empty_state.dart';
+import 'audio_bar.dart';
+import 'sheet_export.dart';
 
 class SongScreen extends ConsumerStatefulWidget {
   const SongScreen({super.key, required this.songNumber});
@@ -99,7 +101,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
             icon: const Icon(Icons.playlist_add),
           ),
           PopupMenuButton<String>(
-            onSelected: (value) {
+            onSelected: (value) async {
               switch (value) {
                 case 'chords':
                   setState(() => _showChords = !_showChords);
@@ -111,11 +113,21 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                   setState(() => _scale = (_scale - 0.1).clamp(0.9, 1.8));
                 case 'reset':
                   setState(() => _scale = 1.0);
+                case 'pdf':
+                  try {
+                    await SheetExporter.share(song);
+                  } catch (error) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Не удалось собрать PDF: $error')),
+                    );
+                  }
               }
             },
             itemBuilder: (context) => [
               PopupMenuItem(value: 'chords', child: Text(_showChords ? 'Скрыть аккорды' : 'Показать аккорды')),
               PopupMenuItem(value: 'stage', child: Text(_stage ? 'Выйти из режима сцены' : 'Режим сцены')),
+              const PopupMenuItem(value: 'pdf', child: Text('Поделиться PDF')),
               const PopupMenuItem(value: 'bigger', child: Text('Крупнее текст')),
               const PopupMenuItem(value: 'smaller', child: Text('Мельче текст')),
               const PopupMenuItem(value: 'reset', child: Text('Сбросить размер')),
@@ -175,6 +187,10 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                       ))
                   .toList(),
             ),
+          ],
+          if (song.audioAsset != null) ...[
+            const SizedBox(height: 16),
+            AudioBar(asset: song.audioAsset!, stage: _stage),
           ],
           const SizedBox(height: 24),
           ...song.stanzas.map((stanza) => _StanzaBlock(

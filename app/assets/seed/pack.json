@@ -1,15 +1,65 @@
 {
   "id": "texts-ru-demo",
-  "kind": "texts",
-  "version": "86aac9261c7a",
+  "kind": "texts+audio",
+  "version": "fde3f9a3ad05",
   "schema": 1,
-  "created_at": "2026-12-02T18:35:45Z",
-  "bytes": 180224,
+  "created_at": "2026-12-02T19:08:57Z",
+  "bytes": 8651960,
   "files": [
     {
-      "path": "songs.sqlite",
-      "sha256": "86aac9261c7a3eee34168d038aec7ffff56a6639180537319a6a6a91ddcd1182",
-      "bytes": 180224
+      "path": "assets/seed/songs.sqlite",
+      "sha256": "fde3f9a3ad05da55d8bc1f52cea8d817be36421ad852fd1e8c7edfce5e82578e",
+      "bytes": 184320
+    },
+    {
+      "path": "assets/audio/sb-001.wav",
+      "sha256": "5c0d7eac9bff30d2289ecb50ce89eb7e2080b3d77f5012f271830ec9a6c89500",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-002.wav",
+      "sha256": "2982919a43f019fd48738bb93367d2d37843a20e5211977c3410921b36340689",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-003.wav",
+      "sha256": "e9272a70b41236643b72c3230ec37eb582f385426ae938fdc3fb83c35898d9fe",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-004.wav",
+      "sha256": "d9b5115811b44f9c2c83a1869724e4bf2f50a6db7c6e02a3ec527f13c2e3afa8",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-005.wav",
+      "sha256": "71e56778f829c32491267c9895b43dad523cfc51b90096d2a8c7097091bf63c9",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-006.wav",
+      "sha256": "5c0d7eac9bff30d2289ecb50ce89eb7e2080b3d77f5012f271830ec9a6c89500",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-007.wav",
+      "sha256": "e40953a3a0e396c3ec7c71c8be14968c6af352f1707d2133c6dce8434dcb3e2c",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-008.wav",
+      "sha256": "2f94feb82750a8e5dc63eaae12f341aba77104f30eb87f21ed18945f7694eacf",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-009.wav",
+      "sha256": "e575771fff9d3262511a2c5c5ffe96e45bff443146407465e3678fe37d2142b5",
+      "bytes": 846764
+    },
+    {
+      "path": "assets/audio/sb-010.wav",
+      "sha256": "8994ff23b3b5182b02fc8b77ed3646631a4a00c39023494df185b2e7f51463ce",
+      "bytes": 846764
     }
   ],
   "ai": {

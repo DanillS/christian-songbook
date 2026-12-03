@@ -18,7 +18,7 @@ jobs:
         run: PYTHONPATH=src python -m songbook_cli.cli validate --catalog ../content/demo/catalog.json
       - name: Build seed
         working-directory: content_cli
-        run: PYTHONPATH=src python -m songbook_cli.cli build --catalog ../content/demo/catalog.json --out ../app/assets/seed
+        run: PYTHONPATH=src python -m songbook_cli.cli build --catalog ../content/demo/catalog.json --out ../app/assets/seed --audio-out ../app/assets/audio
 
   app:
     runs-on: ubuntu-latest
@@ -33,7 +33,7 @@ jobs:
           python-version: "3.12"
       - name: Build content
         working-directory: content_cli
-        run: PYTHONPATH=src python -m songbook_cli.cli build --catalog ../content/demo/catalog.json --out ../app/assets/seed
+        run: PYTHONPATH=src python -m songbook_cli.cli build --catalog ../content/demo/catalog.json --out ../app/assets/seed --audio-out ../app/assets/audio
       - name: Analyze
         working-directory: app
         run: flutter analyze

@@ -77,7 +77,7 @@ class SongRepository {
     if (summaryRow == null) return null;
 
     final songRows = _db.select(
-      'SELECT chords, meter, language FROM song WHERE number = ?',
+      'SELECT chords, meter, language, audio FROM song WHERE number = ?',
       [number],
     );
     final songRow = songRows.first;
@@ -98,6 +98,7 @@ class SongRepository {
       chords: parseChords(songRow['chords'] as String?),
       meter: songRow['meter'] as String? ?? '4/4',
       language: songRow['language'] as String? ?? 'ru',
+      audioAsset: songRow['audio'] as String?,
     );
   }
 

@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS song (
   tempo      INTEGER  NOT NULL,
   meter      TEXT     NOT NULL,
   chords     TEXT     NOT NULL DEFAULT '[]',
+  audio      TEXT,
+  sheet      TEXT,
   language   TEXT     NOT NULL DEFAULT 'ru',
   created_at INTEGER  NOT NULL,
   updated_at INTEGER  NOT NULL,
@@ -162,7 +164,13 @@ def tfidf_tables(conn: sqlite3.Connection, catalog: Catalog) -> None:
         )
 
 
-def build_seed(catalog: Catalog, out_dir: Path, *, db_name: str = "songs.sqlite") -> Path:
+def build_seed(
+    catalog: Catalog,
+    out_dir: Path,
+    *,
+    db_name: str = "songs.sqlite",
+    audio_names: dict[int, str] | None = None,
+) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     db_path = out_dir / db_name
     if db_path.exists():
@@ -187,10 +195,11 @@ def build_seed(catalog: Catalog, out_dir: Path, *, db_name: str = "songs.sqlite"
         tag_ids: dict[str, int] = {}
         for song in catalog.songs:
             idx = f"{catalog.prefix}-{song.number:03d}"
+            audio = (audio_names or {}).get(song.number)
             conn.execute(
                 "INSERT INTO song(id, idx, number, title, title_norm, song_key, tempo, meter,"
-                " chords, language, created_at, updated_at, revision)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'ru', ?, ?, 1)",
+                " chords, audio, language, created_at, updated_at, revision)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ru', ?, ?, 1)",
                 (
                     song.number,
                     idx,
@@ -201,6 +210,7 @@ def build_seed(catalog: Catalog, out_dir: Path, *, db_name: str = "songs.sqlite"
                     song.tempo,
                     song.meter,
                     json.dumps(song.chords, ensure_ascii=False),
+                    audio,
                     FIXED_TS,
                     FIXED_TS,
                 ),

@@ -1,0 +1,33 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:songbook/core/models/song.dart';
+import 'package:songbook/features/song/sheet_export.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const song = SongDetail(
+    summary: SongSummary(
+      number: 12,
+      idx: 'SB-012',
+      title: 'Великий Бог',
+      key: 'G',
+      tempo: 72,
+      tags: ['хвала', 'воскресение'],
+      isFavorite: false,
+    ),
+    stanzas: [
+      Stanza(type: 'stanza', text: 'Первая строка куплета\nВторая строка куплета'),
+      Stanza(type: 'refrain', text: 'Припев с аккордами\nИ ещё одна строка'),
+    ],
+    chords: ['G', 'D', 'Em', 'C'],
+    meter: '4/4',
+    language: 'ru',
+  );
+
+  test('PDF sheet is generated with Cyrillic text', () async {
+    final bytes = await SheetExporter.build(song);
+
+    expect(bytes.length, greaterThan(1000));
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+}

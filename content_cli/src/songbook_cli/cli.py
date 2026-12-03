@@ -24,20 +24,37 @@ def _cmd_validate(args: argparse.Namespace) -> int:
 def _cmd_build(args: argparse.Namespace) -> int:
     catalog = load_catalog(Path(args.catalog))
     out_dir = Path(args.out)
-    db_path = build_seed(catalog, out_dir)
+
+    audio_names: dict[int, str] = {}
+    extra_files: list[Path] = []
+    if args.audio_out:
+        from .audio import build_audio
+
+        audio_dir = Path(args.audio_out)
+        for path in build_audio(catalog, audio_dir):
+            number = int(path.stem.split("-")[1])
+            audio_names[number] = f"assets/audio/{path.name}"
+            extra_files.append(path)
+
+    db_path = build_seed(catalog, out_dir, audio_names=audio_names)
 
     manifest = build_manifest(
-        [db_path],
+        [db_path, *extra_files],
         pack_id=args.pack_id,
-        kind="texts",
+        kind="texts+audio" if extra_files else "texts",
         version=args.version,
-        root=out_dir,
+        root=out_dir.parent.parent if extra_files else out_dir,
     )
     manifest_path = Path(args.manifest) if args.manifest else out_dir / "pack.json"
     write_manifest(manifest, manifest_path)
 
     stats = db_stats(db_path)
-    print(json.dumps({"db": str(db_path), "manifest": str(manifest_path), **stats}, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"db": str(db_path), "manifest": str(manifest_path), "audio": len(extra_files), **stats},
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 
@@ -60,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_build.add_argument("--pack-id", default="texts-ru-demo")
     p_build.add_argument("--version", default=None)
     p_build.add_argument("--manifest", default=None)
+    p_build.add_argument("--audio-out", default=None, help="generate offline demo audio into this directory")
     p_build.set_defaults(func=_cmd_build)
 
     p_stats = sub.add_parser("stats", help="print database statistics")

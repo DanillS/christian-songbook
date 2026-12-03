@@ -56,6 +56,7 @@ class SongDetail {
     required this.chords,
     required this.meter,
     required this.language,
+    this.audioAsset,
   });
 
   final SongSummary summary;
@@ -63,6 +64,7 @@ class SongDetail {
   final List<String> chords;
   final String meter;
   final String language;
+  final String? audioAsset;
 
   int get number => summary.number;
   String get title => summary.title;

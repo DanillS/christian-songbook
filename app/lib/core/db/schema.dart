@@ -14,7 +14,8 @@ const List<String> kUserSchema = [
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     title      TEXT NOT NULL,
     is_public  INTEGER NOT NULL DEFAULT 0,
-    share_slug TEXT
+    share_slug TEXT,
+    remote_id  TEXT
   )
   ''',
   '''
@@ -40,10 +41,13 @@ const List<String> kUserSchema = [
     payload           TEXT NOT NULL,
     status            TEXT NOT NULL DEFAULT 'draft',
     moderator_comment TEXT,
+    remote_id         TEXT,
     created_at        INTEGER NOT NULL,
     updated_at        INTEGER NOT NULL
   )
   ''',
   'CREATE INDEX IF NOT EXISTS song_tag_song_idx ON song_tag(song_id)',
   'CREATE INDEX IF NOT EXISTS stanza_song_idx ON stanza(song_id, position)',
+  'CREATE UNIQUE INDEX IF NOT EXISTS collection_remote_idx ON collection(remote_id)',
+  'CREATE INDEX IF NOT EXISTS submission_remote_idx ON submission(remote_id)',
 ];

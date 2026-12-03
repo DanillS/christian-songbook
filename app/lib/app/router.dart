@@ -9,6 +9,8 @@ import '../features/setlists/setlists_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/home_shell.dart';
 import '../features/song/song_screen.dart';
+import '../features/submissions/submission_form_screen.dart';
+import '../features/submissions/submissions_screen.dart';
 
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -77,6 +79,16 @@ GoRouter createRouter() {
         builder: (context, state) => SongScreen(
           songNumber: int.tryParse(state.pathParameters['number'] ?? '') ?? 0,
         ),
+      ),
+      GoRoute(
+        path: '/submissions',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SubmissionsScreen(),
+      ),
+      GoRoute(
+        path: '/submissions/new',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const SubmissionFormScreen(),
       ),
     ],
   );

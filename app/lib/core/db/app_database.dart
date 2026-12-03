@@ -1,6 +1,7 @@
 /// Offline SQLite database: copies the shipped seed on first launch.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -17,21 +18,51 @@ class AppDatabase {
   final String path;
 
   static const String seedAsset = 'assets/seed/songs.sqlite';
+  static const String packAsset = 'assets/seed/pack.json';
   static const String _fileName = 'songbook.sqlite';
 
   /// Opens (and seeds on first run) the app database.
+  ///
+  /// Content (songs, stanzas, search index) is refreshed from the bundled seed
+  /// whenever the pack version changes; user data (favourites, collections,
+  /// submissions, notes) is kept.
   static Future<AppDatabase> open() async {
     final dir = await getApplicationSupportDirectory();
     await dir.create(recursive: true);
     final file = File(p.join(dir.path, _fileName));
 
     if (!await file.exists()) {
-      final data = await rootBundle.load(seedAsset);
-      final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+      final bytes = await _seedBytes();
       await file.writeAsBytes(bytes, flush: true);
     }
 
-    return openFile(file);
+    final database = openFile(file);
+
+    String? version;
+    try {
+      final manifest = jsonDecode(await rootBundle.loadString(packAsset));
+      if (manifest is Map && manifest['version'] is String) {
+        version = manifest['version'] as String;
+      }
+    } on Object {
+      version = null;
+    }
+
+    if (version != null && version.isNotEmpty && database.meta('content_version') != version) {
+      final seedFile = File(p.join(dir.path, 'seed_$version.sqlite'));
+      if (!await seedFile.exists()) {
+        await seedFile.writeAsBytes(await _seedBytes(), flush: true);
+      }
+      database.refreshContent(seedFile.path);
+      database._setMeta('content_version', version);
+    }
+
+    return database;
+  }
+
+  static Future<List<int>> _seedBytes() async {
+    final data = await rootBundle.load(seedAsset);
+    return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
 
   /// Opens an existing database file (used by tests and tools).
@@ -39,6 +70,7 @@ class AppDatabase {
     final db = sqlite3.open(file.path);
     db.execute('PRAGMA foreign_keys = ON;');
     db.execute('PRAGMA journal_mode = WAL;');
+    _migrate(db);
     for (final statement in kUserSchema) {
       db.execute(statement);
     }
@@ -49,10 +81,95 @@ class AppDatabase {
   static AppDatabase inMemory() {
     final db = sqlite3.openInMemory();
     db.execute('PRAGMA foreign_keys = ON;');
+    _migrate(db);
     for (final statement in kUserSchema) {
       db.execute(statement);
     }
     return AppDatabase._(db, ':memory:');
+  }
+
+  /// Adds columns that appeared after the first release (SQLite has no
+  /// `ADD COLUMN IF NOT EXISTS`, so check `table_info` first).
+  static void _migrate(Database db) {
+    const extraColumns = {
+      'song': {'audio': 'TEXT', 'sheet': 'TEXT'},
+      'collection': {'remote_id': 'TEXT'},
+      'submission': {'remote_id': 'TEXT'},
+    };
+
+    extraColumns.forEach((table, columns) {
+      final existing = db.select('PRAGMA table_info($table)');
+      if (existing.isEmpty) return;
+      final names = existing.map((row) => row['name']).toSet();
+      columns.forEach((name, type) {
+        if (!names.contains(name)) {
+          db.execute('ALTER TABLE $table ADD COLUMN $name $type');
+        }
+      });
+    });
+  }
+
+  /// Replaces content tables from the shipped seed, keeping user tables.
+  void refreshContent(String seedPath) {
+    db.execute('ATTACH DATABASE ? AS content_seed', [seedPath]);
+    try {
+      db.execute('BEGIN IMMEDIATE');
+      try {
+        for (final table in const [
+          'song_tag',
+          'song_term',
+          'song_norm',
+          'stanza',
+          'song_fts',
+          'song',
+          'tag',
+          'term_idf',
+        ]) {
+          db.execute('DELETE FROM $table');
+        }
+
+        db.execute(
+          'INSERT INTO song(id, idx, number, title, title_norm, song_key, tempo, '
+          'meter, chords, audio, sheet, language, created_at, updated_at, revision) '
+          'SELECT id, idx, number, title, title_norm, song_key, tempo, meter, '
+          'chords, audio, sheet, language, created_at, updated_at, revision '
+          'FROM content_seed.song',
+        );
+        db.execute(
+          'INSERT INTO stanza(song_id, position, type, text) '
+          'SELECT song_id, position, type, text FROM content_seed.stanza',
+        );
+        db.execute('INSERT INTO tag(id, slug, title) SELECT id, slug, title FROM content_seed.tag');
+        db.execute(
+          'INSERT INTO song_tag(song_id, tag_id) SELECT song_id, tag_id FROM content_seed.song_tag',
+        );
+        db.execute(
+          'INSERT INTO song_term(song_id, term, weight) '
+          'SELECT song_id, term, weight FROM content_seed.song_term',
+        );
+        db.execute('INSERT INTO term_idf(term, idf, df) SELECT term, idf, df FROM content_seed.term_idf');
+        db.execute('INSERT INTO song_norm(song_id, norm) SELECT song_id, norm FROM content_seed.song_norm');
+        db.execute(
+          'INSERT INTO song_fts(rowid, title, body) SELECT rowid, title, body FROM content_seed.song_fts',
+        );
+        db.execute(
+          "INSERT OR REPLACE INTO meta(key, value) "
+          "SELECT key, value FROM content_seed.meta "
+          "WHERE key NOT IN ('last_sync', 'last_sync_user', 'content_version')",
+        );
+
+        db.execute('COMMIT');
+      } catch (_) {
+        db.execute('ROLLBACK');
+        rethrow;
+      }
+    } finally {
+      db.execute('DETACH DATABASE content_seed');
+    }
+  }
+
+  void _setMeta(String key, String value) {
+    db.execute('INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)', [key, value]);
   }
 
   String? meta(String key) {

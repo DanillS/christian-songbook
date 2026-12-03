@@ -18,8 +18,9 @@ GET /health
 GET /packs
 → 200 {
   "items": [
-    { "id": "texts-ru-demo", "kind": "texts", "version": "abc123", "schema": 1,
-      "manifest": { "files": [{ "path": "songs.sqlite", "sha256": "…", "bytes": 180224 }] },
+    { "id": "texts-ru-demo", "kind": "texts+audio", "version": "abc123", "schema": 1,
+      "manifest": { "files": [{ "path": "songs.sqlite", "sha256": "…", "bytes": 180224 },
+                              { "path": "audio/sb-001.wav", "sha256": "…", "bytes": 819200 }] },
       "publishedAt": 1700000000 }
   ]
 }
@@ -108,3 +109,17 @@ POST /admin/submissions/:id/request_changes   { "comment": "поправьте �
 | 403 | нет админ-доступа |
 | 404 | маршрут не найден |
 | 500 | внутренняя ошибка (логи в `wrangler tail`) |
+
+## Как это использует приложение
+
+`SyncService` (Flutter) выполняет за один проход:
+
+1. `POST /auth/anonymous` — если токена ещё нет (device-id из SharedPreferences).
+2. `POST /favorites` — для каждого локального избранного (идемпотентно).
+3. `POST /collections` — для сборников без `remote_id`; серверный id сохраняется локально.
+4. `POST /submissions` — для заявок в статусе `queued`; локальный статус → `pending`.
+5. `GET /sync` — новые избранные и сборники с других устройств.
+6. `GET /submissions/mine` — актуальные статусы и комментарии редактора.
+
+Ошибки сети не блокируют приложение: очередь остаётся локально и повторяется
+при следующей синхронизации.
