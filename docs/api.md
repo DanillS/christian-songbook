@@ -18,7 +18,7 @@ GET /health
 GET /packs
 → 200 {
   "items": [
-    { "id": "texts-ru-demo", "kind": "texts+audio", "version": "abc123", "schema": 1,
+    { "id": "texts-ru-msc", "kind": "texts+audio", "version": "abc123", "schema": 1,
       "manifest": { "files": [{ "path": "songs.sqlite", "sha256": "…", "bytes": 180224 },
                               { "path": "audio/sb-001.wav", "sha256": "…", "bytes": 819200 }] },
       "publishedAt": 1700000000 }
@@ -47,7 +47,7 @@ GET /sync?since=1700000000
   "favorites": [{ "song_id": 5, "created_at": 1700000100 }],
   "collections": [{ "id": "uuid", "title": "Воскресение", "is_public": 0, "updated_at": 1700000110 }],
   "collectionItems": [{ "collection_id": "uuid", "song_id": 5, "position": 1, "key_override": null }],
-  "packs": [{ "id": "texts-ru-demo", "version": "abc123", "published_at": 1700000000 }]
+  "packs": [{ "id": "texts-ru-msc", "version": "abc123", "published_at": 1700000000 }]
 }
 ```
 

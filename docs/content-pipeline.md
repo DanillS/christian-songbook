@@ -2,25 +2,24 @@
 
 ## Формат каталога
 
-`content/demo/catalog.json`:
+`content/msc/catalog.json` (генерируется импортёром):
 
 ```json
 {
   "schema": 1,
-  "collection": { "id": 1, "title": "…", "prefix": "SB" },
+  "collection": { "id": 4, "title": "…", "prefix": "PV" },
   "songs": [
     {
-      "number": 1,
-      "idx": "SB-001",
+      "number": 11,
+      "idx": "PV-001",
       "title": "…",
-      "credit": "Слова и музыка: …",
-      "sheet": "assets/sheets/SB-001.pdf",
-      "audio": "assets/audio/sb-001.wav",
-      "key": "G",
-      "tempo": 76,
+      "credit": "Слова: … Музыка: …",
+      "sheet": "assets/sheets/PV-001.pdf",
+      "key": "C",
+      "tempo": 70,
       "meter": "4/4",
       "tags": ["хвала", "утро"],
-      "chords": ["G", "D", "Em", "C"],
+      "chords": [],
       "stanzas": [
         { "type": "stanza", "lines": ["…", "…"] },
         { "type": "refrain", "lines": ["…", "…"] }
@@ -33,7 +32,7 @@
 Правила валидации (`songbook validate`):
 
 - `number` уникален и > 0 (внутренний id, по нему лежат избранное и сборники);
-- `idx` уникален, если задан (печатный номер: `SB-001`, `PV-693`);
+- `idx` уникален, если задан (печатный номер: `PV-693`);
 - `title` не пустой (одинаковые названия в сборнике допустимы);
 - `stanzas` не пуст, тип ∈ `stanza|refrain|bridge`;
 - строки не пустые;
@@ -44,10 +43,9 @@
 ```bash
 cd content_cli
 PYTHONPATH=src python3 -m songbook_cli.cli build \
-  --catalog ../content/demo/catalog.json \
+  --catalog ../content/msc/catalog.json \
   --out ../app/assets/seed \
-  --audio-out ../app/assets/audio \
-  --pack-id texts-ru-demo \
+  --pack-id texts-ru-msc \
   --model ../app/assets/models/rubert-tiny2-int8.onnx \
   --vocab ../app/assets/models/vocab.txt
 ```
@@ -63,15 +61,15 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 | Файл | Что внутри |
 |---|---|
 | `app/assets/seed/songs.sqlite` | `song` (`idx`, `credit`, `sheet`, `audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm`, `song_embedding` |
-| `app/assets/audio/sb-XXX.wav` | 10 демо-дорожек (синтез по аккордам, 22 кГц, моно) |
+| `app/assets/audio/` | пусто: записи не входят в поставку (см. «Аудио» ниже) |
 | `app/assets/sheets/PV-XXX.pdf` | 800 официальных листов импортированной коллекции |
 | `app/assets/seed/pack.json` | манифест: версия, размеры, `sha256`, список файлов, блок `ai` (модель, размерность) |
 
 Сборка детерминирована: `built_at` фиксирован, аудио синтезируется без случайности,
 поэтому хэш меняется только при изменении контента — это основа дельта-обновлений.
 
-`--audio-out` необязателен: без него собирается только текстовая часть,
-а `song.audio` остаётся `NULL`.
+`--audio-out` необязателен: аудио синтезируется только для песен с аккордами,
+а у импортированных песен аккордов нет, поэтому `song.audio` остаётся `NULL`.
 
 ## Семантические векторы
 
@@ -89,8 +87,8 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 
 ## Импорт mscmusic.org
 
-Коллекция №4 «Песни Христиан, Том 1 (Песнь Возрождения)» добавлена отдельным
-каталогом `content/msc/catalog.json` (800 песен `PV-001`–`PV-800` + 10 демо).
+Коллекция №4 «Песни Христиан, Том 1 (Песнь Возрождения)» — единственный
+каталог приложения: `content/msc/catalog.json`, 800 песен `PV-001`–`PV-800`.
 Права подтверждены владельцем проекта; подробности и команды — в
 [`content/msc/README.md`](../content/msc/README.md).
 
@@ -107,23 +105,28 @@ make content        # по умолчанию собирает content/msc/catal
 ## Проверка
 
 ```bash
-PYTHONPATH=src python3 -m songbook_cli.cli validate --catalog ../content/demo/catalog.json
+PYTHONPATH=src python3 -m songbook_cli.cli validate --catalog ../content/msc/catalog.json
 PYTHONPATH=src python3 -m songbook_cli.cli stats --db ../app/assets/seed/songs.sqlite
 ```
 
 ## Как добавить песню
 
-1. Добавить объект в `content/demo/catalog.json` (или в свой файл каталога).
-2. Запустить `validate`, затем `make content`.
+1. Для песен mscmusic.org — поправить импортёр и выполнить `make import-msc`
+   (кэш переиспользуется) либо добавить объект в `content/msc/catalog.json`.
+2. Запустить `make validate-content`, затем `make content`.
 3. `flutter test` — проверки БД подхватят новый сид.
-4. Для реального релиза: загрузить `songs.sqlite`, аудио и `pack.json` в R2, обновить запись
-   `pack` в D1 (эндпоинт публикации паков добавляется на этапе v1.0).
+4. Для реального релиза: загрузить `songs.sqlite`, ноты и `pack.json` в R2,
+   обновить запись `pack` в D1 (эндпоинт публикации паков добавляется на этапе v1.0).
 
-## Как заменить демо-аудио на реальные записи
+Номера импортированных песен начинаются с 11: id 1–10 принадлежали удалённому
+демо-каталогу и оставлены свободными, чтобы избранное и сборники версии 0.4.0
+не переехали на другие песни.
 
-1. Положить файлы в `app/assets/audio/` (AAC/M4A предпочтительнее WAV по размеру).
-2. В каталоге указать соответствие номер → файл (поле появится в реальном каталоге),
-   либо временно прописать `song.audio` при сборке.
+## Аудио
+
+1. Положить файлы в `app/assets/audio/` (AAC/M4A предпочтительнее WAV по размеру)
+   или импортировать MP3 через `import-msc --with-audio`.
+2. Указать путь в поле `audio` каталога (`assets/audio/...`).
 3. Пересобрать сид; схема и плеер не меняются.
 
 Права: аудио и тексты публикуются только с разрешения правообладателя.

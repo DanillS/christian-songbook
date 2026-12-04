@@ -30,22 +30,25 @@ void main() {
 
   test('catalog is readable offline', () async {
     final all = await songs.all();
-    expect(all.length, greaterThanOrEqualTo(10));
-    expect(all.first.number, 1);
+    expect(all.length, 800);
+    expect(all.first.number, 11);
+    expect(all.first.idx, 'PV-001');
     expect(all.first.title, isNotEmpty);
   });
 
-  test('song detail contains stanzas and chords', () async {
-    final detail = await songs.detail(1);
+  test('song detail contains stanzas, notes and no invented chords', () async {
+    final detail = await songs.detail(11);
     expect(detail, isNotNull);
     expect(detail!.stanzas.length, greaterThanOrEqualTo(2));
-    expect(detail.chords, isNotEmpty);
+    expect(detail.chords, isEmpty);
+    expect(detail.sheetAsset, 'assets/sheets/PV-001.pdf');
     expect(detail.stanzas.any((s) => s.isRefrain), isTrue);
   });
 
   test('fts finds a word from the lyrics', () async {
-    final outcome = await songs.search('надежда', semantic: false);
+    final outcome = await songs.search('повесть любви', semantic: false);
     expect(outcome.items, isNotEmpty);
+    expect(outcome.items.first.idx, 'PV-001');
     expect(outcome.elapsedMicros, greaterThan(0));
   });
 
@@ -55,9 +58,11 @@ void main() {
     expect(outcome.items.first.score, isNotNull);
   });
 
-  test('finds a song by its number', () async {
+  test('finds a song by its printed collection number', () async {
     final outcome = await songs.search('5');
-    expect(outcome.items.single.number, 5);
+    expect(outcome.items.single.number, 15);
+    expect(outcome.items.single.idx, 'PV-005');
+    expect(outcome.items.single.labelNumber, '5');
   });
 
   test('imported song has offline notes, credit and collection number', () async {
@@ -91,24 +96,24 @@ void main() {
 
   test('favorites toggle round-trip', () async {
     final favorites = FavoriteRepository(database);
-    await favorites.toggle(2);
-    expect(await favorites.isFavorite(2), isTrue);
+    await favorites.toggle(11);
+    expect(await favorites.isFavorite(11), isTrue);
     expect((await favorites.list()).length, 1);
-    await favorites.toggle(2);
-    expect(await favorites.isFavorite(2), isFalse);
+    await favorites.toggle(11);
+    expect(await favorites.isFavorite(11), isFalse);
   });
 
   test('setlist lifecycle', () async {
     final setlists = SetlistRepository(database);
     final id = await setlists.create('Тестовое служение');
-    await setlists.addSong(id, 3);
-    await setlists.addSong(id, 5);
+    await setlists.addSong(id, 11);
+    await setlists.addSong(id, 15);
 
     final items = await setlists.items(id);
-    expect(items.map((i) => i.songNumber), [3, 5]);
+    expect(items.map((i) => i.songNumber), [11, 15]);
 
-    await setlists.removeSong(id, 3);
-    expect((await setlists.items(id)).single.songNumber, 5);
+    await setlists.removeSong(id, 11);
+    expect((await setlists.items(id)).single.songNumber, 15);
 
     await setlists.delete(id);
     expect(await setlists.items(id), isEmpty);

@@ -7,7 +7,7 @@ void main() {
   testWidgets('SongTile renders number, title and metadata', (tester) async {
     const song = SongSummary(
       number: 7,
-      idx: 'SB-007',
+      idx: 'PV-007',
       title: 'Дом Отца',
       key: 'F',
       tempo: 70,

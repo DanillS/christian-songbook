@@ -1,4 +1,4 @@
-"""Offline demo audio: synthesizes a short organ-like loop per song.
+"""Offline audio: synthesizes a short organ-like loop per song.
 
 Pure standard library (wave + math), deterministic output, no external samples.
 Real recordings can later replace these files without changing the schema.

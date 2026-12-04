@@ -128,7 +128,6 @@ def _cmd_import_msc(args: argparse.Namespace) -> int:
         out_catalog=Path(args.out_catalog),
         sheets_dir=Path(args.sheets),
         cache_dir=Path(args.cache),
-        demo_catalog=Path(args.demo_catalog),
         with_audio=args.with_audio,
         audio_dir=Path(args.audio_dir) if args.audio_dir else None,
         workers=args.workers,
@@ -147,10 +146,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_build = sub.add_parser("build", help="build the seed SQLite database and pack manifest")
     p_build.add_argument("--catalog", required=True)
     p_build.add_argument("--out", required=True)
-    p_build.add_argument("--pack-id", default="texts-ru-demo")
+    p_build.add_argument("--pack-id", default="texts-ru-msc")
     p_build.add_argument("--version", default=None)
     p_build.add_argument("--manifest", default=None)
-    p_build.add_argument("--audio-out", default=None, help="generate offline demo audio into this directory")
+    p_build.add_argument("--audio-out", default=None, help="generate offline synthesized audio into this directory")
     p_build.add_argument("--model", default=None, help="int8 ONNX sentence encoder (enables semantic search)")
     p_build.add_argument("--vocab", default=None, help="WordPiece vocab.txt for the encoder")
     p_build.add_argument("--embedding-length", type=int, default=160, help="tokens per song embedding")
@@ -167,7 +166,6 @@ def build_parser() -> argparse.ArgumentParser:
     p_import.add_argument("--out-catalog", required=True)
     p_import.add_argument("--sheets", required=True)
     p_import.add_argument("--cache", required=True)
-    p_import.add_argument("--demo-catalog", required=True)
     p_import.add_argument("--with-audio", action="store_true")
     p_import.add_argument("--audio-dir", default=None)
     p_import.add_argument("--workers", type=int, default=4)

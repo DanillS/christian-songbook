@@ -159,8 +159,8 @@ class SongRepository {
     if (numberQuery != null) {
       final byNumber = await summary(numberQuery);
       final byCollection = await summaryByCollectionNumber(numberQuery);
-      // Demo songs keep the internal id as their printed number; imported
-      // songs use PV-693 and may collide with another song's internal id.
+      // The printed collection number wins: PV-693 and internal id 693 are
+      // different songs, so match the label first and fall back to the id.
       final byLabel = byNumber != null && byNumber.labelNumber == '$numberQuery'
           ? byNumber
           : null;

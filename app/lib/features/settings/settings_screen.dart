@@ -254,7 +254,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _row(theme, 'Версия', '0.4.0'),
+                  _row(theme, 'Версия', '0.4.1'),
                   _row(theme, 'Схема данных', database.meta('schema') ?? '—'),
                   _row(theme, 'Формат', 'пакеты контента + локальная БД'),
                 ],

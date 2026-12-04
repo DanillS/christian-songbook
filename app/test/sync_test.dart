@@ -58,7 +58,7 @@ void main() {
               'cursor': 1700000200,
               'since': 0,
               'favorites': [
-                {'song_id': 7, 'created_at': 1700000100},
+                {'song_id': 13, 'created_at': 1700000100},
               ],
               'collections': [
                 {
@@ -72,7 +72,7 @@ void main() {
               'collectionItems': [
                 {
                   'collection_id': 'remote-collection-2',
-                  'song_id': 2,
+                  'song_id': 14,
                   'position': 1,
                   'key_override': null,
                 },
@@ -104,10 +104,10 @@ void main() {
     });
 
     // Local state: one favourite, one setlist, one queued submission.
-    await FavoriteRepository(database).toggle(3);
+    await FavoriteRepository(database).toggle(11);
     final setlists = SetlistRepository(database);
     final localSetlist = await setlists.create('Наше служение');
-    await setlists.addSong(localSetlist, 5);
+    await setlists.addSong(localSetlist, 12);
 
     final submissions = SubmissionRepository(database);
     final localSubmission = await submissions.create(
@@ -137,7 +137,7 @@ void main() {
 
     expect(
       jsonDecode(bodies['POST /favorites']!)['songId'],
-      3,
+      11,
     );
     expect(
       jsonDecode(bodies['POST /submissions']!)['payload']['title'],
@@ -161,7 +161,7 @@ void main() {
     // Remote favourite and collection were pulled into the local database.
     final favorite = database.db.select(
       'SELECT song_id FROM favorite WHERE song_id = ?',
-      [7],
+      [13],
     );
     expect(favorite, isNotEmpty);
 
@@ -171,7 +171,7 @@ void main() {
     );
     expect(pulled.single['title'], 'Сборник с другого устройства');
     final pulledItems = await setlists.items(pulled.single['id'] as int);
-    expect(pulledItems.single.songNumber, 2);
+    expect(pulledItems.single.songNumber, 14);
 
     expect(database.meta('last_sync'), isNotNull);
   });
@@ -205,7 +205,7 @@ void main() {
 
     final setlists = SetlistRepository(database);
     final id = await setlists.create('Повторяемый сборник');
-    await setlists.addSong(id, 1);
+    await setlists.addSong(id, 11);
 
     final api = ApiClient(baseUrl: 'https://api.test', client: httpClient);
     final service = SyncService(database, api, deviceId: 'device-12345678');

@@ -51,23 +51,23 @@ void main() {
     final vectors =
         database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
     expect(vectors, songs);
-    expect(vectorOf(1).length, 312);
+    expect(vectorOf(11).length, 312);
   });
 
   test('dense encoder finds a song without any lexical overlap', () async {
-    final encoder = _FakeEncoder(vectorOf(6));
+    final encoder = _FakeEncoder(vectorOf(16));
     final songs = SongRepository(database, queryEncoder: encoder);
 
     final outcome = await songs.search('квантовый лазерный резонатор');
 
     expect(encoder.calls, 1);
     expect(outcome.engine, SemanticEngine.onnx);
-    expect(outcome.items.first.number, 6);
+    expect(outcome.items.first.number, 16);
     expect(outcome.items.first.score, greaterThan(0.5));
   });
 
   test('semantic toggle off never calls the encoder', () async {
-    final encoder = _FakeEncoder(vectorOf(6));
+    final encoder = _FakeEncoder(vectorOf(16));
     final songs = SongRepository(database, queryEncoder: encoder);
 
     final nonsense = await songs.search('квантовый лазерный резонатор', semantic: false);
@@ -91,7 +91,7 @@ void main() {
   });
 
   test('normalized vector is its own cosine', () {
-    final vector = vectorOf(4);
+    final vector = vectorOf(11);
     expect(cosineSimilarity(vector, vector), closeTo(1.0, 0.0001));
   });
 }

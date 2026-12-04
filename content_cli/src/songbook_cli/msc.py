@@ -17,7 +17,6 @@ import re
 import shutil
 import ssl
 import time
-import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -26,6 +25,9 @@ from pathlib import Path
 
 BASE_URL = "https://mscmusic.org"
 DEFAULT_COLLECTION = 4
+# Demo songs 1-10 were removed in 0.4.1, but imported ids stay 11-810 so
+# favourites and setlists created with 0.4.0 keep pointing at the same songs.
+FIRST_IMPORTED_ID = 11
 USER_AGENT = "songbook-content-importer/1.0 (offline songbook; permission confirmed)"
 
 _SSL_CONTEXT: ssl.SSLContext | None = None
@@ -126,11 +128,6 @@ def fetch_collection(
 def _source_number(work: dict) -> int:
     match = re.search(r"(\d+)\s*$", work.get("idx") or "")
     return int(match.group(1)) if match else 10**9
-
-
-def _title_key(title: str) -> str:
-    value = unicodedata.normalize("NFKC", title).lower().replace("ё", "е")
-    return re.sub(r"[^0-9a-zа-я]+", "", value)
 
 
 def _clean_line(value: str) -> str:
@@ -290,7 +287,6 @@ def import_collection(
     out_catalog: Path,
     sheets_dir: Path,
     cache_dir: Path,
-    demo_catalog: Path,
     with_audio: bool = False,
     audio_dir: Path | None = None,
     workers: int = 4,
@@ -298,23 +294,10 @@ def import_collection(
     details = fetch_collection(collection_id, cache_dir, workers=workers)
     sheets = download_pdfs(details, cache_dir, sheets_dir, workers=max(2, workers))
 
-    demo = json.loads(demo_catalog.read_text(encoding="utf-8"))
-    demo_songs = demo.get("songs") or []
-    demo_titles = {_title_key(item["title"]) for item in demo_songs}
-
     songs: list[dict] = []
-    for item in demo_songs:
-        song = dict(item)
-        song["idx"] = f"SB-{int(item['number']):03d}"
-        songs.append(song)
-
-    number = max(int(item["number"]) for item in demo_songs) + 1
-    skipped: list[str] = []
+    number = FIRST_IMPORTED_ID
     no_sheet = 0
     for work in details:
-        if _title_key(work.get("title") or "") in demo_titles:
-            skipped.append(work["idx"])
-            continue
         stanzas = _stanzas(work)
         if not stanzas:
             continue
@@ -364,7 +347,7 @@ def import_collection(
         },
         "source": {
             "url": f"{BASE_URL}/collections/{collection_id}",
-            "imported_at": "2026-12-03",
+            "imported_at": "2026-12-04",
             "note": "Imported with permission of the project owner; see content/msc/README.md.",
         },
         "songs": songs,
@@ -374,11 +357,9 @@ def import_collection(
         json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     stats = {
-        "imported": len(songs) - len(demo_songs),
-        "demo": len(demo_songs),
+        "imported": len(songs),
         "total": len(songs),
         "sheets": len(sheets),
-        "skipped_duplicates": len(skipped),
         "without_sheet": no_sheet,
     }
     print(json.dumps(stats, ensure_ascii=False), flush=True)

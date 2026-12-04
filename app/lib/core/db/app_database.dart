@@ -185,6 +185,14 @@ class AppDatabase {
           "WHERE key NOT IN ('last_sync', 'last_sync_user', 'content_version')",
         );
 
+        // Removed songs (e.g. the old demo catalog) must not leave dangling
+        // favourites, setlist entries or notes behind.
+        for (final table in const ['favorite', 'collection_item', 'note']) {
+          db.execute(
+            'DELETE FROM $table WHERE song_id NOT IN (SELECT id FROM song)',
+          );
+        }
+
         db.execute('COMMIT');
       } catch (_) {
         db.execute('ROLLBACK');

@@ -24,31 +24,31 @@ void main() {
 
   test('content refresh replaces songs but keeps user data', () async {
     final favorites = FavoriteRepository(database);
+    await favorites.toggle(11);
+    // A favourite pointing at a removed demo song must be cleaned up.
     await favorites.toggle(4);
 
-    // Simulate an old database: no audio/sheet values, stale content.
+    // Simulate an old database: no sheet/credit values, stale content.
     database.db.execute('UPDATE song SET audio = NULL, sheet = NULL, credit = NULL');
-    database.db.execute('DELETE FROM song WHERE number > 3');
+    database.db.execute('DELETE FROM song WHERE number > 15');
 
     database.refreshContent(seed.path);
 
     final songs = SongRepository(database);
     final all = await songs.all();
-    expect(all.length, 810);
-
-    final detail = await songs.detail(1);
-    expect(detail!.audioAsset, isNotNull);
-    expect(detail.audioAsset, contains('assets/audio/'));
+    expect(all.length, 800);
 
     final imported = await songs.detail(11);
     expect(imported!.sheetAsset, 'assets/sheets/PV-001.pdf');
     expect(imported.credit, contains('Слова'));
+    expect(imported.audioAsset, isNull);
 
     final vectors =
         database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
     expect(vectors, all.length);
 
-    expect(await favorites.isFavorite(4), isTrue);
+    expect(await favorites.isFavorite(11), isTrue);
+    expect(await favorites.isFavorite(4), isFalse);
   });
 
   test('a 0.2 database gets the embedding table on open and vectors on refresh', () {
@@ -64,6 +64,6 @@ void main() {
     database.refreshContent(seed.path);
     final vectors =
         database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
-    expect(vectors, greaterThanOrEqualTo(10));
+    expect(vectors, 800);
   });
 }

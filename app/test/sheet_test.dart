@@ -8,7 +8,7 @@ void main() {
   const song = SongDetail(
     summary: SongSummary(
       number: 12,
-      idx: 'SB-012',
+      idx: 'PV-012',
       title: 'Великий Бог',
       key: 'G',
       tempo: 72,
