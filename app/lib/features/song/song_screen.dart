@@ -7,6 +7,7 @@ import '../../core/search/transpose.dart';
 import '../../widgets/empty_state.dart';
 import 'audio_bar.dart';
 import 'sheet_export.dart';
+import 'sheet_viewer.dart';
 
 class SongScreen extends ConsumerStatefulWidget {
   const SongScreen({super.key, required this.songNumber});
@@ -28,6 +29,16 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     ref.invalidate(favoritesProvider);
     ref.invalidate(allSongsProvider);
     ref.invalidate(songDetailProvider(widget.songNumber));
+  }
+
+  Future<void> _openSheet(SongDetail song) async {
+    final asset = song.sheetAsset;
+    if (asset == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SheetViewerScreen(asset: asset, title: song.title),
+      ),
+    );
   }
 
   Future<void> _openSetlists(SongDetail song) async {
@@ -83,7 +94,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
       appBar: AppBar(
         backgroundColor: _stage ? Colors.black : null,
         foregroundColor: _stage ? Colors.white : null,
-        title: Text('№ ${song.number}'),
+        title: Text('№ ${song.summary.labelNumber}'),
         actions: [
           IconButton(
             tooltip: 'Избранное',
@@ -113,6 +124,8 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                   setState(() => _scale = (_scale - 0.1).clamp(0.9, 1.8));
                 case 'reset':
                   setState(() => _scale = 1.0);
+                case 'sheet':
+                  await _openSheet(song);
                 case 'pdf':
                   try {
                     await SheetExporter.share(song, key: displayedKey);
@@ -125,7 +138,10 @@ class _SongScreenState extends ConsumerState<SongScreen> {
               }
             },
             itemBuilder: (context) => [
-              PopupMenuItem(value: 'chords', child: Text(_showChords ? 'Скрыть аккорды' : 'Показать аккорды')),
+              if (song.chords.isNotEmpty)
+                PopupMenuItem(value: 'chords', child: Text(_showChords ? 'Скрыть аккорды' : 'Показать аккорды')),
+              if (song.sheetAsset != null)
+                const PopupMenuItem(value: 'sheet', child: Text('Открыть ноты')),
               PopupMenuItem(value: 'stage', child: Text(_stage ? 'Выйти из режима сцены' : 'Режим сцены')),
               const PopupMenuItem(value: 'pdf', child: Text('Поделиться PDF')),
               const PopupMenuItem(value: 'bigger', child: Text('Крупнее текст')),
@@ -148,30 +164,47 @@ class _SongScreenState extends ConsumerState<SongScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            '${song.summary.tags.join(' · ')}${song.summary.tags.isEmpty ? '' : '  ·  '}${song.meter}',
+            song.summary.tags.join(' · '),
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              _KeyPicker(
-                value: displayedKey,
-                originalKey: song.key,
-                onChanged: (key) => setState(() => _targetKey = key),
-                stage: _stage,
-              ),
-              Chip(label: Text('${song.summary.tempo} bpm')),
-              if (_targetKey != null && _targetKey != song.key)
-                ActionChip(
-                  avatar: const Icon(Icons.undo, size: 16),
-                  label: Text('вернуть ${song.key}'),
-                  onPressed: () => setState(() => _targetKey = null),
-                ),
-            ],
-          ),
+          if (song.credit != null && song.credit!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              song.credit!,
+              style: theme.textTheme.bodySmall?.copyWith(color: muted),
+            ),
+          ],
+          if (song.chords.isNotEmpty || song.sheetAsset != null) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (song.chords.isNotEmpty) ...[
+                  _KeyPicker(
+                    value: displayedKey,
+                    originalKey: song.key,
+                    onChanged: (key) => setState(() => _targetKey = key),
+                    stage: _stage,
+                  ),
+                  Chip(label: Text('${song.summary.tempo} bpm')),
+                  if (_targetKey != null && _targetKey != song.key)
+                    ActionChip(
+                      avatar: const Icon(Icons.undo, size: 16),
+                      label: Text('вернуть ${song.key}'),
+                      onPressed: () => setState(() => _targetKey = null),
+                    ),
+                ],
+                if (song.sheetAsset != null)
+                  ActionChip(
+                    avatar: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                    label: const Text('Ноты'),
+                    onPressed: () => _openSheet(song),
+                  ),
+              ],
+            ),
+          ],
           if (_showChords && chords.isNotEmpty) ...[
             const SizedBox(height: 16),
             Wrap(

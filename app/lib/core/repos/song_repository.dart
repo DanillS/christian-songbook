@@ -90,12 +90,23 @@ class SongRepository {
     return rows.isEmpty ? null : _mapSummaries(rows).first;
   }
 
+  /// Finds a song by its printed collection number (PV-693 -> 693).
+  Future<SongSummary?> summaryByCollectionNumber(int number) async {
+    final rows = _db.select('''
+      SELECT $_summaryColumns FROM song s
+      WHERE CAST(substr(s.idx, instr(s.idx, '-') + 1) AS INTEGER) = ?
+      LIMIT 1
+    ''', [number]);
+    return rows.isEmpty ? null : _mapSummaries(rows).first;
+  }
+
   Future<SongDetail?> detail(int number) async {
     final summaryRow = await summary(number);
     if (summaryRow == null) return null;
 
     final songRows = _db.select(
-      'SELECT chords, meter, language, audio FROM song WHERE number = ?',
+      'SELECT chords, meter, language, audio, sheet, credit '
+      'FROM song WHERE number = ?',
       [number],
     );
     final songRow = songRows.first;
@@ -117,6 +128,8 @@ class SongRepository {
       meter: songRow['meter'] as String? ?? '4/4',
       language: songRow['language'] as String? ?? 'ru',
       audioAsset: songRow['audio'] as String?,
+      sheetAsset: songRow['sheet'] as String?,
+      credit: songRow['credit'] as String?,
     );
   }
 
@@ -145,9 +158,16 @@ class SongRepository {
     final numberQuery = int.tryParse(query.trim());
     if (numberQuery != null) {
       final byNumber = await summary(numberQuery);
-      if (byNumber != null) {
+      final byCollection = await summaryByCollectionNumber(numberQuery);
+      // Demo songs keep the internal id as their printed number; imported
+      // songs use PV-693 and may collide with another song's internal id.
+      final byLabel = byNumber != null && byNumber.labelNumber == '$numberQuery'
+          ? byNumber
+          : null;
+      final match = byLabel ?? byCollection ?? byNumber;
+      if (match != null) {
         return SearchOutcome(
-          items: [byNumber.copyWith(score: 1)],
+          items: [match.copyWith(score: 1)],
           terms: ['№$numberQuery'],
           semantic: semantic,
           elapsedMicros: watch.elapsedMicroseconds,

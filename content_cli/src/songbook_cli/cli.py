@@ -62,6 +62,19 @@ def _cmd_build(args: argparse.Namespace) -> int:
             audio_names[number] = f"assets/audio/{path.name}"
             extra_files.append(path)
 
+    # Sheet PDFs live next to the app assets, not next to the SQLite seed.
+    asset_root = out_dir.parent.parent
+    sheet_files: list[Path] = []
+    for song in catalog.songs:
+        if not song.sheet:
+            continue
+        path = asset_root / song.sheet
+        if path.exists():
+            sheet_files.append(path)
+        else:
+            print(f"warning: sheet not found: {path}", file=sys.stderr)
+    extra_files.extend(sheet_files)
+
     db_path = build_seed(
         catalog,
         out_dir,
@@ -74,7 +87,10 @@ def _cmd_build(args: argparse.Namespace) -> int:
     manifest = build_manifest(
         [db_path, *extra_files],
         pack_id=args.pack_id,
-        kind="texts+audio" if extra_files else "texts",
+        kind="texts+audio+sheets" if audio_names and sheet_files
+        else "texts+sheets" if sheet_files
+        else "texts+audio" if audio_names
+        else "texts",
         version=args.version,
         root=out_dir.parent.parent if extra_files else out_dir,
         ai_model="rubert-tiny2-int8" if model_path else "tfidf-local",
@@ -86,7 +102,13 @@ def _cmd_build(args: argparse.Namespace) -> int:
     stats = db_stats(db_path)
     print(
         json.dumps(
-            {"db": str(db_path), "manifest": str(manifest_path), "audio": len(extra_files), **stats},
+            {
+                "db": str(db_path),
+                "manifest": str(manifest_path),
+                "audio": len(audio_names),
+                "sheets": len(sheet_files),
+                **stats,
+            },
             ensure_ascii=False,
         )
     )
@@ -95,6 +117,22 @@ def _cmd_build(args: argparse.Namespace) -> int:
 
 def _cmd_stats(args: argparse.Namespace) -> int:
     print(json.dumps(db_stats(Path(args.db)), ensure_ascii=False))
+    return 0
+
+
+def _cmd_import_msc(args: argparse.Namespace) -> int:
+    from .msc import import_collection
+
+    import_collection(
+        collection_id=args.collection,
+        out_catalog=Path(args.out_catalog),
+        sheets_dir=Path(args.sheets),
+        cache_dir=Path(args.cache),
+        demo_catalog=Path(args.demo_catalog),
+        with_audio=args.with_audio,
+        audio_dir=Path(args.audio_dir) if args.audio_dir else None,
+        workers=args.workers,
+    )
     return 0
 
 
@@ -121,6 +159,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_stats = sub.add_parser("stats", help="print database statistics")
     p_stats.add_argument("--db", required=True)
     p_stats.set_defaults(func=_cmd_stats)
+
+    p_import = sub.add_parser(
+        "import-msc", help="import a collection from mscmusic.org (build-time only)"
+    )
+    p_import.add_argument("--collection", type=int, default=4)
+    p_import.add_argument("--out-catalog", required=True)
+    p_import.add_argument("--sheets", required=True)
+    p_import.add_argument("--cache", required=True)
+    p_import.add_argument("--demo-catalog", required=True)
+    p_import.add_argument("--with-audio", action="store_true")
+    p_import.add_argument("--audio-dir", default=None)
+    p_import.add_argument("--workers", type=int, default=4)
+    p_import.set_defaults(func=_cmd_import_msc)
 
     return parser
 

@@ -1,7 +1,7 @@
 name: songbook
 description: Офлайн-сборник христианских песен с локальным поиском.
 publish_to: "none"
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -36,3 +36,4 @@ flutter:
     - assets/audio/
     - assets/fonts/
     - assets/models/
+    - assets/sheets/

@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS song (
   chords     TEXT     NOT NULL DEFAULT '[]',
   audio      TEXT,
   sheet      TEXT,
+  credit     TEXT,
   language   TEXT     NOT NULL DEFAULT 'ru',
   created_at INTEGER  NOT NULL,
   updated_at INTEGER  NOT NULL,
@@ -242,12 +243,12 @@ def build_seed(
 
         tag_ids: dict[str, int] = {}
         for song in catalog.songs:
-            idx = f"{catalog.prefix}-{song.number:03d}"
-            audio = (audio_names or {}).get(song.number)
+            idx = song.idx or f"{catalog.prefix}-{song.number:03d}"
+            audio = song.audio or (audio_names or {}).get(song.number)
             conn.execute(
                 "INSERT INTO song(id, idx, number, title, title_norm, song_key, tempo, meter,"
-                " chords, audio, language, created_at, updated_at, revision)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ru', ?, ?, 1)",
+                " chords, audio, sheet, credit, language, created_at, updated_at, revision)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ru', ?, ?, 1)",
                 (
                     song.number,
                     idx,
@@ -259,6 +260,8 @@ def build_seed(
                     song.meter,
                     json.dumps(song.chords, ensure_ascii=False),
                     audio,
+                    song.sheet,
+                    song.credit,
                     FIXED_TS,
                     FIXED_TS,
                 ),
@@ -273,11 +276,11 @@ def build_seed(
             for tag in song.tags:
                 tag_id = tag_ids.get(tag)
                 if tag_id is None:
-                    cur = conn.execute(
+                    conn.execute(
                         "INSERT OR IGNORE INTO tag(slug, title) VALUES (?, ?)",
                         (_slug(tag), tag),
                     )
-                    tag_id = cur.lastrowid or conn.execute(
+                    tag_id = conn.execute(
                         "SELECT id FROM tag WHERE slug = ?", (_slug(tag),)
                     ).fetchone()[0]
                     tag_ids[tag] = tag_id
@@ -327,6 +330,9 @@ def db_stats(db_path: Path) -> dict[str, int]:
             "tags": conn.execute("SELECT COUNT(*) FROM tag").fetchone()[0],
             "terms": conn.execute("SELECT COUNT(*) FROM term_idf").fetchone()[0],
             "embeddings": conn.execute("SELECT COUNT(*) FROM song_embedding").fetchone()[0],
+            "sheets": conn.execute(
+                "SELECT COUNT(*) FROM song WHERE sheet IS NOT NULL"
+            ).fetchone()[0],
         }
     finally:
         conn.close()

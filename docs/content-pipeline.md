@@ -11,7 +11,11 @@
   "songs": [
     {
       "number": 1,
+      "idx": "SB-001",
       "title": "…",
+      "credit": "Слова и музыка: …",
+      "sheet": "assets/sheets/SB-001.pdf",
+      "audio": "assets/audio/sb-001.wav",
       "key": "G",
       "tempo": 76,
       "meter": "4/4",
@@ -28,10 +32,12 @@
 
 Правила валидации (`songbook validate`):
 
-- `number` уникален и > 0;
-- `title` не пустой и не дублируется;
+- `number` уникален и > 0 (внутренний id, по нему лежат избранное и сборники);
+- `idx` уникален, если задан (печатный номер: `SB-001`, `PV-693`);
+- `title` не пустой (одинаковые названия в сборнике допустимы);
 - `stanzas` не пуст, тип ∈ `stanza|refrain|bridge`;
-- строки не пустые.
+- строки не пустые;
+- `sheet`/`audio` — пути внутри `app/assets`, проверяются при сборке.
 
 ## Сборка
 
@@ -56,8 +62,9 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 
 | Файл | Что внутри |
 |---|---|
-| `app/assets/seed/songs.sqlite` | `song` (+`audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm`, `song_embedding` |
-| `app/assets/audio/sb-XXX.wav` | демо-дорожки (синтез по аккордам, 22 кГц, моно) |
+| `app/assets/seed/songs.sqlite` | `song` (`idx`, `credit`, `sheet`, `audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm`, `song_embedding` |
+| `app/assets/audio/sb-XXX.wav` | 10 демо-дорожек (синтез по аккордам, 22 кГц, моно) |
+| `app/assets/sheets/PV-XXX.pdf` | 800 официальных листов импортированной коллекции |
 | `app/assets/seed/pack.json` | манифест: версия, размеры, `sha256`, список файлов, блок `ai` (модель, размерность) |
 
 Сборка детерминирована: `built_at` фиксирован, аудио синтезируется без случайности,
@@ -79,6 +86,23 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 Векторы входят в SQLite-сид, поэтому на телефоне не нужно ничего считать при
 установке — только вектор запроса. Формат имена модели/размерности попадают в
 `pack.json` (`ai.model`, `ai.dim`), приложение проверяет их при обновлении контента.
+
+## Импорт mscmusic.org
+
+Коллекция №4 «Песни Христиан, Том 1 (Песнь Возрождения)» добавлена отдельным
+каталогом `content/msc/catalog.json` (800 песен `PV-001`–`PV-800` + 10 демо).
+Права подтверждены владельцем проекта; подробности и команды — в
+[`content/msc/README.md`](../content/msc/README.md).
+
+```bash
+python3 -m pip install -e "content_cli[sheets]"   # добавляет pypdf
+make import-msc     # скачать/обновить каталог и PDF (кэш в content/msc/cache)
+make content        # по умолчанию собирает content/msc/catalog.json
+```
+
+Импорт выполняется только при сборке контента. В приложении такие песни имеют
+печатный номер в `idx`, автора в `credit` и официальный PDF в `sheet`;
+аккордов и тональности нет, поэтому транспонирование для них скрыто.
 
 ## Проверка
 

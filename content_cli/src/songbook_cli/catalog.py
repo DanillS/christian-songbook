@@ -29,6 +29,10 @@ class Song:
     tags: list[str]
     chords: list[str]
     stanzas: list[Stanza] = field(default_factory=list)
+    idx: str | None = None
+    credit: str | None = None
+    sheet: str | None = None
+    audio: str | None = None
 
     @property
     def body(self) -> str:
@@ -64,7 +68,7 @@ def load_catalog(path: Path) -> Catalog:
 
     songs: list[Song] = []
     seen_numbers: set[int] = set()
-    seen_titles: set[str] = set()
+    seen_idx: set[str] = set()
 
     for i, item in enumerate(raw.get("songs") or []):
         where = f"songs[{i}]"
@@ -78,10 +82,6 @@ def load_catalog(path: Path) -> Catalog:
         title = (item.get("title") or "").strip()
         if not title:
             raise CatalogError(f"{where}.title is required")
-        norm_title = title.lower()
-        if norm_title in seen_titles:
-            raise CatalogError(f"{where}.title duplicated: {title}")
-        seen_titles.add(norm_title)
 
         stanzas: list[Stanza] = []
         for j, raw_stanza in enumerate(item.get("stanzas") or []):
@@ -106,8 +106,18 @@ def load_catalog(path: Path) -> Catalog:
                 tags=[str(t).strip() for t in item.get("tags") or [] if str(t).strip()],
                 chords=[str(c).strip() for c in item.get("chords") or [] if str(c).strip()],
                 stanzas=stanzas,
+                idx=str(item["idx"]).strip() if item.get("idx") else None,
+                credit=str(item["credit"]).strip() if item.get("credit") else None,
+                sheet=str(item["sheet"]).strip() if item.get("sheet") else None,
+                audio=str(item["audio"]).strip() if item.get("audio") else None,
             )
         )
+
+        song = songs[-1]
+        if song.idx:
+            if song.idx in seen_idx:
+                raise CatalogError(f"{where}.idx duplicated: {song.idx}")
+            seen_idx.add(song.idx)
 
     songs.sort(key=lambda s: s.number)
     return Catalog(

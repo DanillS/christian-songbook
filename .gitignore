@@ -46,3 +46,6 @@ backend/*/dist/
 .env
 .env.*
 !.env.example
+
+# Imported source cache (final catalog and PDFs are committed)
+content/msc/cache/

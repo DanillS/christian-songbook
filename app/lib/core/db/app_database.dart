@@ -92,7 +92,7 @@ class AppDatabase {
   /// `ADD COLUMN IF NOT EXISTS`, so check `table_info` first).
   static void _migrate(Database db) {
     const extraColumns = {
-      'song': {'audio': 'TEXT', 'sheet': 'TEXT'},
+      'song': {'audio': 'TEXT', 'sheet': 'TEXT', 'credit': 'TEXT'},
       'collection': {'remote_id': 'TEXT'},
       'submission': {'remote_id': 'TEXT'},
     };
@@ -127,6 +127,9 @@ class AppDatabase {
         "SELECT 1 FROM content_seed.sqlite_master "
         "WHERE type = 'table' AND name = 'song_embedding'",
       ).isNotEmpty;
+      final seedHasCredit = db
+          .select('PRAGMA content_seed.table_info(song)')
+          .any((row) => row['name'] == 'credit');
 
       db.execute('BEGIN IMMEDIATE');
       try {
@@ -144,12 +147,14 @@ class AppDatabase {
           db.execute('DELETE FROM $table');
         }
 
+        final songColumns = [
+          'id', 'idx', 'number', 'title', 'title_norm', 'song_key', 'tempo',
+          'meter', 'chords', 'audio', 'sheet',
+          if (seedHasCredit) 'credit',
+          'language', 'created_at', 'updated_at', 'revision',
+        ].join(', ');
         db.execute(
-          'INSERT INTO song(id, idx, number, title, title_norm, song_key, tempo, '
-          'meter, chords, audio, sheet, language, created_at, updated_at, revision) '
-          'SELECT id, idx, number, title, title_norm, song_key, tempo, meter, '
-          'chords, audio, sheet, language, created_at, updated_at, revision '
-          'FROM content_seed.song',
+          'INSERT INTO song($songColumns) SELECT $songColumns FROM content_seed.song',
         );
         if (seedHasEmbeddings) {
           db.execute(

@@ -26,6 +26,13 @@ class SongSummary {
   /// Relevance score when the item comes from a search.
   final double? score;
 
+  /// Collection number (PV-693 -> 693), falling back to the internal id.
+  String get labelNumber {
+    final match = RegExp(r'-(\d+)$').firstMatch(idx);
+    if (match == null) return '$number';
+    return int.tryParse(match.group(1)!)?.toString() ?? '$number';
+  }
+
   SongSummary copyWith({bool? isFavorite, double? score}) => SongSummary(
         number: number,
         idx: idx,
@@ -57,6 +64,8 @@ class SongDetail {
     required this.meter,
     required this.language,
     this.audioAsset,
+    this.sheetAsset,
+    this.credit,
   });
 
   final SongSummary summary;
@@ -65,6 +74,8 @@ class SongDetail {
   final String meter;
   final String language;
   final String? audioAsset;
+  final String? sheetAsset;
+  final String? credit;
 
   int get number => summary.number;
   String get title => summary.title;

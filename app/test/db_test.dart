@@ -60,6 +60,35 @@ void main() {
     expect(outcome.items.single.number, 5);
   });
 
+  test('imported song has offline notes, credit and collection number', () async {
+    final detail = await songs.detail(11);
+    expect(detail, isNotNull);
+    expect(detail!.summary.idx, 'PV-001');
+    expect(detail.sheetAsset, 'assets/sheets/PV-001.pdf');
+    expect(File(detail.sheetAsset!).existsSync(), isTrue);
+    expect(detail.stanzas, isNotEmpty);
+    expect(detail.credit, contains('Слова'));
+
+    final found = await songs.search('693');
+    expect(found.items.single.idx, 'PV-693');
+    expect(found.items.single.labelNumber, '693');
+  });
+
+  test('every imported score is bundled and is a real PDF', () async {
+    final rows = database.db.select(
+      'SELECT sheet FROM song WHERE sheet IS NOT NULL ORDER BY number',
+    );
+    expect(rows.length, 800);
+    for (final row in rows) {
+      final file = File(row['sheet'] as String);
+      expect(file.existsSync(), isTrue, reason: file.path);
+      final handle = file.openSync();
+      final header = handle.readSync(4);
+      handle.closeSync();
+      expect(String.fromCharCodes(header), '%PDF', reason: file.path);
+    }
+  });
+
   test('favorites toggle round-trip', () async {
     final favorites = FavoriteRepository(database);
     await favorites.toggle(2);

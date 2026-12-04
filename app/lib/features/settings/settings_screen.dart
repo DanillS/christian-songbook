@@ -248,13 +248,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 8),
                   Text(
                     'Сборник работает без интернета: тексты, поиск, избранное и сборники хранятся на устройстве. '
-                    'Поиск по смыслу считается локально (TF-IDF), без отправки данных в сеть.',
+                    'Поиск по смыслу считается локально (ONNX rubert-tiny2, с откатом на TF-IDF), без отправки данных в сеть.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _row(theme, 'Версия', '0.2.0'),
+                  _row(theme, 'Версия', '0.4.0'),
                   _row(theme, 'Схема данных', database.meta('schema') ?? '—'),
                   _row(theme, 'Формат', 'пакеты контента + локальная БД'),
                 ],

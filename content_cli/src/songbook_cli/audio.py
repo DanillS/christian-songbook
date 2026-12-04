@@ -117,6 +117,9 @@ def build_audio(catalog: Catalog, out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     files: list[Path] = []
     for song in catalog.songs:
+        # Imported scores do not carry a chord progression; do not invent one.
+        if not song.chords:
+            continue
         name = f"sb-{song.number:03d}.wav"
         path = out_dir / name
         synth_song(song, path)

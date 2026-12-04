@@ -23,7 +23,7 @@ class SongTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: Text(
-          '${song.number}',
+          song.labelNumber,
           style: theme.textTheme.labelLarge?.copyWith(
             color: theme.colorScheme.onSecondaryContainer,
             fontWeight: FontWeight.w700,

@@ -27,18 +27,22 @@ void main() {
     await favorites.toggle(4);
 
     // Simulate an old database: no audio/sheet values, stale content.
-    database.db.execute('UPDATE song SET audio = NULL, sheet = NULL');
+    database.db.execute('UPDATE song SET audio = NULL, sheet = NULL, credit = NULL');
     database.db.execute('DELETE FROM song WHERE number > 3');
 
     database.refreshContent(seed.path);
 
     final songs = SongRepository(database);
     final all = await songs.all();
-    expect(all.length, greaterThanOrEqualTo(10));
+    expect(all.length, 810);
 
     final detail = await songs.detail(1);
     expect(detail!.audioAsset, isNotNull);
     expect(detail.audioAsset, contains('assets/audio/'));
+
+    final imported = await songs.detail(11);
+    expect(imported!.sheetAsset, 'assets/sheets/PV-001.pdf');
+    expect(imported.credit, contains('Слова'));
 
     final vectors =
         database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
