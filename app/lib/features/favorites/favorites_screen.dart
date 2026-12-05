@@ -27,7 +27,8 @@ class FavoritesScreen extends ConsumerWidget {
             return EmptyState(
               icon: Icons.favorite_border,
               title: 'Пока пусто',
-              subtitle: 'Отмечайте песни звёздочкой — они появятся здесь и будут доступны офлайн.',
+              subtitle:
+                  'Отмечайте песни звёздочкой — они появятся здесь и будут доступны офлайн.',
               action: FilledButton.icon(
                 onPressed: () => context.go('/library'),
                 icon: const Icon(Icons.library_music),
@@ -36,7 +37,15 @@ class FavoritesScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            onRefresh: () async => ref.invalidate(favoritesProvider),
+            onRefresh: () async {
+              ref.invalidate(favoritesProvider);
+              try {
+                await ref.read(favoritesProvider.future);
+              } on Object {
+                // The provider exposes the error to the screen; keep the
+                // refresh indicator from surfacing an unhandled exception.
+              }
+            },
             child: ListView.separated(
               padding: const EdgeInsets.only(bottom: 96),
               itemCount: songs.length,

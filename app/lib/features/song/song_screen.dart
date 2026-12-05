@@ -29,6 +29,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     ref.invalidate(favoritesProvider);
     ref.invalidate(allSongsProvider);
     ref.invalidate(songDetailProvider(widget.songNumber));
+    ref.invalidate(statsProvider);
   }
 
   Future<void> _openSheet(SongDetail song) async {
@@ -42,12 +43,17 @@ class _SongScreenState extends ConsumerState<SongScreen> {
   }
 
   Future<void> _openSetlists(SongDetail song) async {
-    await showModalBottomSheet<void>(
+    final added = await showModalBottomSheet<bool>(
       context: context,
       showDragHandle: true,
-      builder: (_) => _AddToSetlistSheet(songNumber: song.number, title: song.title),
+      builder: (_) =>
+          _AddToSetlistSheet(songNumber: song.number, title: song.title),
     );
     ref.invalidate(setlistsProvider);
+    if (!mounted || added != false) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Эта песня уже есть в сборнике')),
+    );
   }
 
   @override
@@ -55,7 +61,8 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     final detailAsync = ref.watch(songDetailProvider(widget.songNumber));
 
     return detailAsync.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (error, _) => Scaffold(
         appBar: AppBar(),
         body: EmptyState(
@@ -85,7 +92,8 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     final displayedKey = _targetKey ?? song.key;
     final chords = displayedKey == song.key
         ? song.chords
-        : transposeProgression(song.chords, fromKey: song.key, toKey: displayedKey);
+        : transposeProgression(song.chords,
+            fromKey: song.key, toKey: displayedKey);
     final onSurface = _stage ? Colors.white : theme.colorScheme.onSurface;
     final muted = _stage ? Colors.white70 : theme.colorScheme.onSurfaceVariant;
 
@@ -139,14 +147,24 @@ class _SongScreenState extends ConsumerState<SongScreen> {
             },
             itemBuilder: (context) => [
               if (song.chords.isNotEmpty)
-                PopupMenuItem(value: 'chords', child: Text(_showChords ? 'Скрыть аккорды' : 'Показать аккорды')),
+                PopupMenuItem(
+                    value: 'chords',
+                    child: Text(
+                        _showChords ? 'Скрыть аккорды' : 'Показать аккорды')),
               if (song.sheetAsset != null)
-                const PopupMenuItem(value: 'sheet', child: Text('Открыть ноты')),
-              PopupMenuItem(value: 'stage', child: Text(_stage ? 'Выйти из режима сцены' : 'Режим сцены')),
+                const PopupMenuItem(
+                    value: 'sheet', child: Text('Открыть ноты')),
+              PopupMenuItem(
+                  value: 'stage',
+                  child:
+                      Text(_stage ? 'Выйти из режима сцены' : 'Режим сцены')),
               const PopupMenuItem(value: 'pdf', child: Text('Поделиться PDF')),
-              const PopupMenuItem(value: 'bigger', child: Text('Крупнее текст')),
-              const PopupMenuItem(value: 'smaller', child: Text('Мельче текст')),
-              const PopupMenuItem(value: 'reset', child: Text('Сбросить размер')),
+              const PopupMenuItem(
+                  value: 'bigger', child: Text('Крупнее текст')),
+              const PopupMenuItem(
+                  value: 'smaller', child: Text('Мельче текст')),
+              const PopupMenuItem(
+                  value: 'reset', child: Text('Сбросить размер')),
             ],
           ),
         ],
@@ -212,11 +230,16 @@ class _SongScreenState extends ConsumerState<SongScreen> {
               runSpacing: 8,
               children: chords
                   .map((chord) => Chip(
-                        label: Text(chord, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        label: Text(chord,
+                            style:
+                                const TextStyle(fontWeight: FontWeight.w600)),
                         backgroundColor: _stage
                             ? Colors.white24
                             : theme.colorScheme.secondaryContainer,
-                        labelStyle: TextStyle(color: _stage ? Colors.white : theme.colorScheme.onSecondaryContainer),
+                        labelStyle: TextStyle(
+                            color: _stage
+                                ? Colors.white
+                                : theme.colorScheme.onSecondaryContainer),
                       ))
                   .toList(),
             ),
@@ -256,7 +279,9 @@ class _KeyPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: stage ? Colors.white12 : Theme.of(context).colorScheme.surfaceContainerHigh,
+        color: stage
+            ? Colors.white12
+            : Theme.of(context).colorScheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(20),
       ),
       child: DropdownButtonHideUnderline(
@@ -268,7 +293,8 @@ class _KeyPicker extends StatelessWidget {
               .map(
                 (key) => DropdownMenuItem(
                   value: key,
-                  child: Text('Тональность: $key', style: TextStyle(color: stage ? Colors.white : null)),
+                  child: Text('Тональность: $key',
+                      style: TextStyle(color: stage ? Colors.white : null)),
                 ),
               )
               .toList(),
@@ -306,7 +332,10 @@ class _StanzaBlock extends StatelessWidget {
       children: stanza.lines
           .map((line) => Padding(
                 padding: const EdgeInsets.only(bottom: 2),
-                child: Text(line, style: stanza.isRefrain ? textStyle?.copyWith(fontWeight: FontWeight.w600) : textStyle),
+                child: Text(line,
+                    style: stanza.isRefrain
+                        ? textStyle?.copyWith(fontWeight: FontWeight.w600)
+                        : textStyle),
               ))
           .toList(),
     );
@@ -322,7 +351,9 @@ class _StanzaBlock extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: stage ? Colors.white10 : theme.colorScheme.secondaryContainer.withValues(alpha: 0.45),
+        color: stage
+            ? Colors.white10
+            : theme.colorScheme.secondaryContainer.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -360,7 +391,8 @@ class _AddToSetlistSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Добавить «$title»', style: Theme.of(context).textTheme.titleMedium),
+            Text('Добавить «$title»',
+                style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 12),
             setlistsAsync.when(
               loading: () => const Padding(
@@ -378,8 +410,12 @@ class _AddToSetlistSheet extends ConsumerWidget {
                         title: Text(setlist.title),
                         subtitle: Text('${setlist.count} песен'),
                         onTap: () async {
-                          await ref.read(setlistRepositoryProvider).addSong(setlist.id, songNumber);
-                          if (context.mounted) Navigator.of(context).pop();
+                          final added = await ref
+                              .read(setlistRepositoryProvider)
+                              .addSong(setlist.id, songNumber);
+                          ref.invalidate(setlistItemsProvider(setlist.id));
+                          ref.invalidate(setlistsProvider);
+                          if (context.mounted) Navigator.of(context).pop(added);
                         },
                       ),
                     ),
@@ -391,9 +427,10 @@ class _AddToSetlistSheet extends ConsumerWidget {
                         if (name == null || name.trim().isEmpty) return;
                         final repo = ref.read(setlistRepositoryProvider);
                         final id = await repo.create(name.trim());
-                        await repo.addSong(id, songNumber);
+                        final added = await repo.addSong(id, songNumber);
+                        ref.invalidate(setlistItemsProvider(id));
                         ref.invalidate(setlistsProvider);
-                        if (context.mounted) Navigator.of(context).pop();
+                        if (context.mounted) Navigator.of(context).pop(added);
                       },
                     ),
                   ],
@@ -416,11 +453,16 @@ Future<String?> _askTitle(BuildContext context) {
       content: TextField(
         controller: controller,
         autofocus: true,
-        decoration: const InputDecoration(hintText: 'Например: Воскресное служение'),
+        decoration:
+            const InputDecoration(hintText: 'Например: Воскресное служение'),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Отмена')),
-        FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('Создать')),
+        TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Отмена')),
+        FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Создать')),
       ],
     ),
   );

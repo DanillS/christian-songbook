@@ -18,8 +18,18 @@ class ApiException implements Exception {
 /// gracefully when the server is unreachable.
 class ApiClient {
   ApiClient({required String baseUrl, http.Client? client})
-      : baseUrl = baseUrl.trim().replaceAll(RegExp(r'/+$'), ''),
+      : baseUrl = _normalizeBaseUrl(baseUrl),
         _client = client ?? http.Client();
+
+  /// Accepts `host:port` as well as a full URL, so “10.0.2.2:8787” works.
+  static String _normalizeBaseUrl(String value) {
+    var normalized = value.trim().replaceAll(RegExp(r'/+$'), '');
+    if (normalized.isNotEmpty &&
+        !RegExp(r'^[a-zA-Z][a-zA-Z0-9+.-]*://').hasMatch(normalized)) {
+      normalized = 'http://$normalized';
+    }
+    return normalized;
+  }
 
   final String baseUrl;
   final http.Client _client;
@@ -66,7 +76,8 @@ class ApiClient {
     token = data['token'] as String?;
     userId = data['userId'] as String?;
     if (token == null) {
-      throw ApiException('Сервер не вернул токен', statusCode: response.statusCode);
+      throw ApiException('Сервер не вернул токен',
+          statusCode: response.statusCode);
     }
   }
 

@@ -59,16 +59,24 @@ class SetlistRepository {
         .toList();
   }
 
-  Future<void> addSong(int collectionId, int songNumber) async {
+  /// Adds [songNumber] and returns `false` when it is already in the list.
+  Future<bool> addSong(int collectionId, int songNumber) async {
+    final existing = _database.db.select(
+      'SELECT 1 FROM collection_item WHERE collection_id = ? AND song_id = ?',
+      [collectionId, songNumber],
+    );
+    if (existing.isNotEmpty) return false;
+
     final rows = _database.db.select(
       'SELECT COALESCE(MAX(position), 0) + 1 AS next FROM collection_item WHERE collection_id = ?',
       [collectionId],
     );
     final next = rows.first['next'] as int? ?? 1;
     _database.db.execute(
-      'INSERT OR IGNORE INTO collection_item(collection_id, song_id, position) VALUES (?, ?, ?)',
+      'INSERT INTO collection_item(collection_id, song_id, position) VALUES (?, ?, ?)',
       [collectionId, songNumber, next],
     );
+    return true;
   }
 
   Future<void> removeSong(int collectionId, int songNumber) async {
@@ -76,9 +84,22 @@ class SetlistRepository {
       'DELETE FROM collection_item WHERE collection_id = ? AND song_id = ?',
       [collectionId, songNumber],
     );
+
+    // Keep the visible numbering contiguous after a swipe-to-delete.
+    final rows = _database.db.select(
+      'SELECT song_id FROM collection_item WHERE collection_id = ? ORDER BY position',
+      [collectionId],
+    );
+    for (var index = 0; index < rows.length; index++) {
+      _database.db.execute(
+        'UPDATE collection_item SET position = ? WHERE collection_id = ? AND song_id = ?',
+        [index + 1, collectionId, rows[index]['song_id']],
+      );
+    }
   }
 
   Future<void> rename(int collectionId, String title) async {
-    _database.db.execute('UPDATE collection SET title = ? WHERE id = ?', [title, collectionId]);
+    _database.db.execute(
+        'UPDATE collection SET title = ? WHERE id = ?', [title, collectionId]);
   }
 }

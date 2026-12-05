@@ -48,16 +48,38 @@ class AppDatabase {
       version = null;
     }
 
-    if (version != null && version.isNotEmpty && database.meta('content_version') != version) {
+    if (version != null &&
+        version.isNotEmpty &&
+        database.meta('content_version') != version) {
       final seedFile = File(p.join(dir.path, 'seed_$version.sqlite'));
       if (!await seedFile.exists()) {
         await seedFile.writeAsBytes(await _seedBytes(), flush: true);
       }
       database.refreshContent(seedFile.path);
       database._setMeta('content_version', version);
+      await _removeStaleSeedFiles(dir, keep: seedFile.path);
     }
 
     return database;
+  }
+
+  /// Removes seed copies from previous content versions.  They are only needed
+  /// while `refreshContent` runs, so keeping them would waste storage forever.
+  static Future<void> _removeStaleSeedFiles(
+    Directory dir, {
+    required String keep,
+  }) async {
+    try {
+      await for (final entity in dir.list()) {
+        if (entity is! File) continue;
+        final name = p.basename(entity.path);
+        if (!name.startsWith('seed_') || !name.endsWith('.sqlite')) continue;
+        if (entity.path == keep) continue;
+        await entity.delete();
+      }
+    } on FileSystemException {
+      // Cleanup is best-effort; an undeletable file must not break startup.
+    }
   }
 
   static Future<List<int>> _seedBytes() async {
@@ -70,10 +92,7 @@ class AppDatabase {
     final db = sqlite3.open(file.path);
     db.execute('PRAGMA foreign_keys = ON;');
     db.execute('PRAGMA journal_mode = WAL;');
-    _migrate(db);
-    for (final statement in kUserSchema) {
-      db.execute(statement);
-    }
+    _prepare(db);
     return AppDatabase._(db, file.path);
   }
 
@@ -81,11 +100,19 @@ class AppDatabase {
   static AppDatabase inMemory() {
     final db = sqlite3.openInMemory();
     db.execute('PRAGMA foreign_keys = ON;');
+    _prepare(db);
+    return AppDatabase._(db, ':memory:');
+  }
+
+  /// Creates the content + user schema and applies additive migrations.
+  static void _prepare(Database db) {
+    for (final statement in kContentSchema) {
+      db.execute(statement);
+    }
     _migrate(db);
     for (final statement in kUserSchema) {
       db.execute(statement);
     }
-    return AppDatabase._(db, ':memory:');
   }
 
   /// Adds columns that appeared after the first release (SQLite has no
@@ -123,10 +150,12 @@ class AppDatabase {
   void refreshContent(String seedPath) {
     db.execute('ATTACH DATABASE ? AS content_seed', [seedPath]);
     try {
-      final seedHasEmbeddings = db.select(
-        "SELECT 1 FROM content_seed.sqlite_master "
-        "WHERE type = 'table' AND name = 'song_embedding'",
-      ).isNotEmpty;
+      final seedHasEmbeddings = db
+          .select(
+            "SELECT 1 FROM content_seed.sqlite_master "
+            "WHERE type = 'table' AND name = 'song_embedding'",
+          )
+          .isNotEmpty;
       final seedHasCredit = db
           .select('PRAGMA content_seed.table_info(song)')
           .any((row) => row['name'] == 'credit');
@@ -148,10 +177,22 @@ class AppDatabase {
         }
 
         final songColumns = [
-          'id', 'idx', 'number', 'title', 'title_norm', 'song_key', 'tempo',
-          'meter', 'chords', 'audio', 'sheet',
+          'id',
+          'idx',
+          'number',
+          'title',
+          'title_norm',
+          'song_key',
+          'tempo',
+          'meter',
+          'chords',
+          'audio',
+          'sheet',
           if (seedHasCredit) 'credit',
-          'language', 'created_at', 'updated_at', 'revision',
+          'language',
+          'created_at',
+          'updated_at',
+          'revision',
         ].join(', ');
         db.execute(
           'INSERT INTO song($songColumns) SELECT $songColumns FROM content_seed.song',
@@ -166,7 +207,8 @@ class AppDatabase {
           'INSERT INTO stanza(song_id, position, type, text) '
           'SELECT song_id, position, type, text FROM content_seed.stanza',
         );
-        db.execute('INSERT INTO tag(id, slug, title) SELECT id, slug, title FROM content_seed.tag');
+        db.execute(
+            'INSERT INTO tag(id, slug, title) SELECT id, slug, title FROM content_seed.tag');
         db.execute(
           'INSERT INTO song_tag(song_id, tag_id) SELECT song_id, tag_id FROM content_seed.song_tag',
         );
@@ -174,8 +216,10 @@ class AppDatabase {
           'INSERT INTO song_term(song_id, term, weight) '
           'SELECT song_id, term, weight FROM content_seed.song_term',
         );
-        db.execute('INSERT INTO term_idf(term, idf, df) SELECT term, idf, df FROM content_seed.term_idf');
-        db.execute('INSERT INTO song_norm(song_id, norm) SELECT song_id, norm FROM content_seed.song_norm');
+        db.execute(
+            'INSERT INTO term_idf(term, idf, df) SELECT term, idf, df FROM content_seed.term_idf');
+        db.execute(
+            'INSERT INTO song_norm(song_id, norm) SELECT song_id, norm FROM content_seed.song_norm');
         db.execute(
           'INSERT INTO song_fts(rowid, title, body) SELECT rowid, title, body FROM content_seed.song_fts',
         );
@@ -204,7 +248,8 @@ class AppDatabase {
   }
 
   void _setMeta(String key, String value) {
-    db.execute('INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)', [key, value]);
+    db.execute(
+        'INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)', [key, value]);
   }
 
   String? meta(String key) {
@@ -213,7 +258,8 @@ class AppDatabase {
   }
 
   int contentRevision() {
-    final rows = db.select('SELECT COALESCE(MAX(updated_at), 0) AS ts FROM song');
+    final rows =
+        db.select('SELECT COALESCE(MAX(updated_at), 0) AS ts FROM song');
     return (rows.first['ts'] as int?) ?? 0;
   }
 

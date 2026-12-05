@@ -65,7 +65,8 @@ void main() {
     expect(outcome.items.single.labelNumber, '5');
   });
 
-  test('imported song has offline notes, credit and collection number', () async {
+  test('imported song has offline notes, credit and collection number',
+      () async {
     final detail = await songs.detail(11);
     expect(detail, isNotNull);
     expect(detail!.summary.idx, 'PV-001');
@@ -106,14 +107,20 @@ void main() {
   test('setlist lifecycle', () async {
     final setlists = SetlistRepository(database);
     final id = await setlists.create('Тестовое служение');
-    await setlists.addSong(id, 11);
-    await setlists.addSong(id, 15);
+    expect(await setlists.addSong(id, 11), isTrue);
+    expect(await setlists.addSong(id, 15), isTrue);
+    expect(await setlists.addSong(id, 16), isTrue);
+    expect(await setlists.addSong(id, 15), isFalse, reason: 'duplicate song');
 
     final items = await setlists.items(id);
-    expect(items.map((i) => i.songNumber), [11, 15]);
+    expect(items.map((i) => i.songNumber), [11, 15, 16]);
+    expect(items.map((i) => i.position), [1, 2, 3]);
 
-    await setlists.removeSong(id, 11);
-    expect((await setlists.items(id)).single.songNumber, 15);
+    await setlists.removeSong(id, 15);
+    final renumbered = await setlists.items(id);
+    expect(renumbered.map((i) => i.songNumber), [11, 16]);
+    expect(renumbered.map((i) => i.position), [1, 2],
+        reason: 'positions stay contiguous');
 
     await setlists.delete(id);
     expect(await setlists.items(id), isEmpty);
@@ -135,12 +142,15 @@ void main() {
     );
 
     expect(await submissions.pendingCount(), 1);
-    final record = (await submissions.list()).firstWhere((item) => item.id == id);
+    final record =
+        (await submissions.list()).firstWhere((item) => item.id == id);
     expect(record.payload['title'], 'Тестовая песня');
     expect(record.status, 'queued');
 
-    await submissions.setStatus(id, 'changes_requested', comment: 'Поправьте припев');
-    final updated = (await submissions.list()).firstWhere((item) => item.id == id);
+    await submissions.setStatus(id, 'changes_requested',
+        comment: 'Поправьте припев');
+    final updated =
+        (await submissions.list()).firstWhere((item) => item.id == id);
     expect(updated.status, 'changes_requested');
     expect(updated.comment, 'Поправьте припев');
   });

@@ -107,6 +107,7 @@ make content        # по умолчанию собирает content/msc/catal
 ```bash
 PYTHONPATH=src python3 -m songbook_cli.cli validate --catalog ../content/msc/catalog.json
 PYTHONPATH=src python3 -m songbook_cli.cli stats --db ../app/assets/seed/songs.sqlite
+PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 ## Как добавить песню

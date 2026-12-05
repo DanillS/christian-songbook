@@ -15,6 +15,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _url = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // The session is loaded asynchronously at startup.  If it is already
+    // available before this screen is built, `ref.listen` will never fire,
+    // so seed the field here as well.
+    _url.text = ref.read(serverSessionProvider).baseUrl;
+  }
+
+  @override
   void dispose() {
     _url.dispose();
     super.dispose();
@@ -22,7 +31,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _connect() async {
@@ -80,13 +90,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 12),
                   SegmentedButton<ThemeMode>(
                     segments: const [
-                      ButtonSegment(value: ThemeMode.system, icon: Icon(Icons.brightness_auto), label: Text('Система')),
-                      ButtonSegment(value: ThemeMode.light, icon: Icon(Icons.light_mode), label: Text('Светлая')),
-                      ButtonSegment(value: ThemeMode.dark, icon: Icon(Icons.dark_mode), label: Text('Тёмная')),
+                      ButtonSegment(
+                          value: ThemeMode.system,
+                          icon: Icon(Icons.brightness_auto),
+                          label: Text('Система')),
+                      ButtonSegment(
+                          value: ThemeMode.light,
+                          icon: Icon(Icons.light_mode),
+                          label: Text('Светлая')),
+                      ButtonSegment(
+                          value: ThemeMode.dark,
+                          icon: Icon(Icons.dark_mode),
+                          label: Text('Тёмная')),
                     ],
                     selected: {themeMode},
-                    onSelectionChanged: (selection) =>
-                        ref.read(themeModeProvider.notifier).set(selection.first),
+                    onSelectionChanged: (selection) => ref
+                        .read(themeModeProvider.notifier)
+                        .set(selection.first),
                   ),
                 ],
               ),
@@ -122,7 +142,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Row(
                     children: [
                       Icon(
-                        session.isAuthorized ? Icons.cloud_done : Icons.cloud_off,
+                        session.isAuthorized
+                            ? Icons.cloud_done
+                            : Icons.cloud_off,
                         size: 16,
                         color: session.isAuthorized
                             ? theme.colorScheme.primary
@@ -141,7 +163,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       if (lastSync != null)
                         Text(
-                          'синк: ${lastSync.substring(0, 16).replaceFirst('T', ' ')}',
+                          'синк: ${_formatLastSync(lastSync)}',
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.outline,
                           ),
@@ -229,7 +251,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         _row(theme, 'Куплетов', '${stats['stanzas']}'),
                         _row(theme, 'Тем', '${stats['tags']}'),
                         _row(theme, 'В избранном', '${stats['favorites']}'),
-                        _row(theme, 'Сборник', database.meta('collection_title') ?? '—'),
+                        _row(theme, 'Сборник',
+                            database.meta('collection_title') ?? '—'),
                       ],
                     ),
                   ),
@@ -254,7 +277,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _row(theme, 'Версия', '0.4.1'),
+                  _row(theme, 'Версия', '0.4.2'),
                   _row(theme, 'Схема данных', database.meta('schema') ?? '—'),
                   _row(theme, 'Формат', 'пакеты контента + локальная БД'),
                 ],
@@ -264,6 +287,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  /// Formats the stored ISO timestamp defensively: a truncated or legacy value
+  /// must never crash the settings screen.
+  String _formatLastSync(String raw) {
+    final parsed = DateTime.tryParse(raw);
+    if (parsed == null) return raw;
+    final local = parsed.toLocal();
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${two(local.day)}.${two(local.month)} '
+        '${two(local.hour)}:${two(local.minute)}';
   }
 
   Widget _row(ThemeData theme, String label, String value) {

@@ -2,6 +2,88 @@
 /// Mirrors `content_cli/src/songbook_cli/build.py`; all statements are idempotent.
 library;
 
+/// Content tables shipped in the seed.  They are created here as well so an
+/// empty/in-memory database has the same shape as a real one (tests, previews).
+const List<String> kContentSchema = [
+  '''
+  CREATE TABLE IF NOT EXISTS meta (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS song (
+    id         INTEGER PRIMARY KEY,
+    idx        TEXT     NOT NULL UNIQUE,
+    number     INTEGER  NOT NULL,
+    title      TEXT     NOT NULL,
+    title_norm TEXT     NOT NULL,
+    song_key   TEXT     NOT NULL,
+    tempo      INTEGER  NOT NULL,
+    meter      TEXT     NOT NULL,
+    chords     TEXT     NOT NULL DEFAULT '[]',
+    audio      TEXT,
+    sheet      TEXT,
+    credit     TEXT,
+    language   TEXT     NOT NULL DEFAULT 'ru',
+    created_at INTEGER  NOT NULL,
+    updated_at INTEGER  NOT NULL,
+    revision   INTEGER  NOT NULL DEFAULT 1
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS stanza (
+    song_id  INTEGER NOT NULL REFERENCES song(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    type     TEXT    NOT NULL,
+    text     TEXT    NOT NULL,
+    PRIMARY KEY (song_id, position)
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS tag (
+    id    INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug  TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS song_tag (
+    song_id INTEGER NOT NULL REFERENCES song(id) ON DELETE CASCADE,
+    tag_id  INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
+    PRIMARY KEY (song_id, tag_id)
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS song_term (
+    song_id INTEGER NOT NULL REFERENCES song(id) ON DELETE CASCADE,
+    term    TEXT    NOT NULL,
+    weight  REAL    NOT NULL,
+    PRIMARY KEY (song_id, term)
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS term_idf (
+    term TEXT PRIMARY KEY,
+    idf  REAL NOT NULL,
+    df   INTEGER NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS song_norm (
+    song_id INTEGER PRIMARY KEY REFERENCES song(id) ON DELETE CASCADE,
+    norm    REAL NOT NULL
+  )
+  ''',
+  '''
+  CREATE VIRTUAL TABLE IF NOT EXISTS song_fts USING fts5(
+    title,
+    body,
+    tokenize = 'unicode61 remove_diacritics 2'
+  )
+  ''',
+];
+
 const List<String> kUserSchema = [
   '''
   CREATE TABLE IF NOT EXISTS favorite (

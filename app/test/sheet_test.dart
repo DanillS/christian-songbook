@@ -16,7 +16,8 @@ void main() {
       isFavorite: false,
     ),
     stanzas: [
-      Stanza(type: 'stanza', text: 'Первая строка куплета\nВторая строка куплета'),
+      Stanza(
+          type: 'stanza', text: 'Первая строка куплета\nВторая строка куплета'),
       Stanza(type: 'refrain', text: 'Припев с аккордами\nИ ещё одна строка'),
     ],
     chords: ['G', 'D', 'Em', 'C'],
@@ -29,5 +30,29 @@ void main() {
 
     expect(bytes.length, greaterThan(1000));
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('exported header uses the printed collection number', () {
+    const imported = SongDetail(
+      summary: SongSummary(
+        number: 703,
+        idx: 'PV-693',
+        title: 'Импортированная песня',
+        key: 'C',
+        tempo: 70,
+        tags: [],
+        isFavorite: false,
+      ),
+      stanzas: [Stanza(type: 'stanza', text: 'Строка')],
+      chords: [],
+      meter: '4/4',
+      language: 'ru',
+    );
+
+    expect(
+      SheetExporter.headerTitle(imported),
+      '№ 693 · Импортированная песня',
+    );
+    expect(SheetExporter.fileName(imported), 'song-693.pdf');
   });
 }

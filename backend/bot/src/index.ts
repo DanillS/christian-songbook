@@ -59,10 +59,13 @@ bot.command('stats', async (ctx) => {
 });
 
 bot.command('pending', async (ctx) => {
-  const items = await api.pending().catch((error) => {
-    ctx.reply(`Ошибка: ${String(error)}`);
-    return [] as Submission[];
-  });
+  let items: Submission[];
+  try {
+    items = await api.pending();
+  } catch (error) {
+    await ctx.reply(`Ошибка: ${String(error)}`);
+    return;
+  }
 
   if (items.length === 0) {
     await ctx.reply('Очередь пуста.');
@@ -87,14 +90,36 @@ bot.command('pending', async (ctx) => {
 for (const decision of ['approve', 'reject', 'request_changes'] as const) {
   bot.callbackQuery(new RegExp(`^${decision}:(.+)$`), async (ctx) => {
     const id = ctx.match?.[1];
-    if (!id) return;
-    await api.decide(id, decision);
+    if (!id) {
+      await ctx
+        .answerCallbackQuery({ text: 'Некорректная заявка', show_alert: true })
+        .catch(() => {});
+      return;
+    }
+
+    try {
+      await api.decide(id, decision);
+    } catch (error) {
+      await ctx
+        .answerCallbackQuery({
+          text: `Не удалось: ${String(error)}`,
+          show_alert: true,
+        })
+        .catch(() => {});
+      return;
+    }
+
     await ctx.answerCallbackQuery();
     const label =
       decision === 'approve' ? '✅ опубликовано' : decision === 'reject' ? '❌ отклонено' : '✏️ отправлено на правки';
-    await ctx.editMessageText(`${ctx.msg?.text ?? ''}\n\n— ${label}`, {
-      reply_markup: undefined,
-    });
+    try {
+      await ctx.editMessageText(`${ctx.msg?.text ?? ''}\n\n— ${label}`, {
+        // An empty keyboard explicitly removes the decision buttons.
+        reply_markup: new InlineKeyboard(),
+      });
+    } catch (error) {
+      console.error('failed to update moderation message', error);
+    }
   });
 }
 

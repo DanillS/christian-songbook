@@ -24,12 +24,19 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   bool _loading = false;
   bool _semantic = true;
 
+  /// Set when the local search pipeline fails (e.g. a corrupt index).
+  Object? _error;
+
+  /// Guards against an older, slower query overwriting a newer result.
+  int _requestId = 0;
+
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.initialQuery);
     if (widget.initialQuery.trim().isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _run(widget.initialQuery));
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _run(widget.initialQuery));
     }
   }
 
@@ -42,28 +49,49 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   void _onChanged(String value) {
     _debounce?.cancel();
+    // Rebuild so the clear button follows the text field immediately,
+    // without waiting for the debounced search to finish.
+    setState(() {});
     _debounce = Timer(const Duration(milliseconds: 220), () => _run(value));
   }
 
   Future<void> _run(String query) async {
+    if (!mounted) return;
     final trimmed = query.trim();
+    final requestId = ++_requestId;
+
     if (trimmed.isEmpty) {
+      // Also cancels a debounce that was scheduled before the field was
+      // cleared programmatically (the clear button does not fire onChanged).
+      _debounce?.cancel();
       setState(() {
         _result = null;
+        _error = null;
         _loading = false;
       });
       return;
     }
 
-    setState(() => _loading = true);
-    final outcome = await ref
-        .read(songRepositoryProvider)
-        .search(trimmed, semantic: _semantic);
-    if (!mounted) return;
     setState(() {
-      _result = outcome;
-      _loading = false;
+      _loading = true;
+      _error = null;
     });
+    try {
+      final outcome = await ref
+          .read(songRepositoryProvider)
+          .search(trimmed, semantic: _semantic);
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _result = outcome;
+        _loading = false;
+      });
+    } on Object catch (error) {
+      if (!mounted || requestId != _requestId) return;
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
   }
 
   @override
@@ -143,13 +171,25 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    if (_error != null) {
+      return EmptyState(
+        icon: Icons.error_outline,
+        title: 'Поиск не удался',
+        subtitle: '$_error',
+        action: FilledButton.icon(
+          onPressed: () => _run(_controller.text),
+          icon: const Icon(Icons.refresh),
+          label: const Text('Повторить'),
+        ),
+      );
+    }
+
     final result = _result;
     if (result == null) {
       return const EmptyState(
         icon: Icons.travel_explore,
         title: 'Ищите словами или смыслом',
-        subtitle:
-            '«прощение», «пасха», «мир в сердце» или номер песни.\n'
+        subtitle: '«прощение», «пасха», «мир в сердце» или номер песни.\n'
             'Поиск работает полностью офлайн.',
       );
     }

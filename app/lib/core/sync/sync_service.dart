@@ -18,7 +18,8 @@ class SyncSummary {
   final int favoritesPulled;
   final int collectionsPulled;
 
-  int get total => favoritesPushed +
+  int get total =>
+      favoritesPushed +
       collectionsPushed +
       submissionsPushed +
       favoritesPulled +
@@ -80,11 +81,35 @@ class SyncService {
   }
 
   Future<int> _pushFavorites() async {
-    final rows = _database.db.select('SELECT song_id FROM favorite ORDER BY created_at');
+    // The API accepts favourites idempotently.  Remember what has already
+    // been sent so the summary reports only genuinely new uploads instead of
+    // claiming the whole collection is pushed on every sync.
+    final pushedIds = _pushedFavoriteIds();
+    final rows =
+        _database.db.select('SELECT song_id FROM favorite ORDER BY created_at');
+    var pushed = 0;
     for (final row in rows) {
-      await _client.addFavorite(row['song_id'] as int);
+      final songId = row['song_id'] as int;
+      await _client.addFavorite(songId);
+      if (pushedIds.add(songId)) pushed++;
     }
-    return rows.length;
+    if (rows.isNotEmpty) {
+      await _setMeta(
+          'favorites_pushed', jsonEncode(pushedIds.toList()..sort()));
+    }
+    return pushed;
+  }
+
+  Set<int> _pushedFavoriteIds() {
+    final raw = _database.meta('favorites_pushed');
+    if (raw == null || raw.isEmpty) return <int>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is List) return decoded.whereType<int>().toSet();
+    } on FormatException {
+      // Ignore a corrupt cursor and start over.
+    }
+    return <int>{};
   }
 
   Future<int> _pushCollections() async {
@@ -154,6 +179,7 @@ class SyncService {
     final data = await _client.sync();
     if (data == null) return;
 
+    final pulledFavorites = <int>{};
     final favorites = data['favorites'];
     if (favorites is List) {
       for (final item in favorites.whereType<Map>()) {
@@ -162,9 +188,20 @@ class SyncService {
         if (!_songExists(songId)) continue;
         _database.db.execute(
           'INSERT OR IGNORE INTO favorite(song_id, created_at) VALUES (?, ?)',
-          [songId, item['created_at'] ?? DateTime.now().millisecondsSinceEpoch ~/ 1000],
+          [
+            songId,
+            item['created_at'] ?? DateTime.now().millisecondsSinceEpoch ~/ 1000
+          ],
         );
+        pulledFavorites.add(songId);
       }
+    }
+    if (pulledFavorites.isNotEmpty) {
+      // Remote favourites came from the server, so they must not be reported
+      // as local uploads on the next sync.
+      final pushedIds = _pushedFavoriteIds()..addAll(pulledFavorites);
+      await _setMeta(
+          'favorites_pushed', jsonEncode(pushedIds.toList()..sort()));
     }
 
     final collections = data['collections'];
@@ -221,7 +258,9 @@ class SyncService {
     final List<Map<String, dynamic>> remote;
     try {
       remote = await _client.mySubmissions();
-    } on ApiException {
+    } on Exception {
+      // A timeout or dropped connection must not discard the data that was
+      // already pushed successfully in this run.
       return;
     }
 
@@ -241,8 +280,8 @@ class SyncService {
     }
   }
 
-  bool _songExists(int number) =>
-      _database.db.select('SELECT 1 FROM song WHERE number = ?', [number]).isNotEmpty;
+  bool _songExists(int number) => _database.db
+      .select('SELECT 1 FROM song WHERE number = ?', [number]).isNotEmpty;
 
   int _count(String table) =>
       _database.db.select('SELECT COUNT(*) AS c FROM $table').first['c'] as int;

@@ -20,7 +20,8 @@ void main() {
     final seed = File('assets/seed/songs.sqlite');
     expect(seed.existsSync(), isTrue, reason: 'run content_cli build first');
     tempDir = Directory.systemTemp.createTempSync('songbook_sync_test_');
-    database = AppDatabase.openFile(seed.copySync('${tempDir.path}/test.sqlite'));
+    database =
+        AppDatabase.openFile(seed.copySync('${tempDir.path}/test.sqlite'));
   });
 
   tearDown(() {
@@ -174,6 +175,17 @@ void main() {
     expect(pulledItems.single.songNumber, 14);
 
     expect(database.meta('last_sync'), isNotNull);
+
+    final repeat = await SyncService(
+      database,
+      api,
+      deviceId: 'device-12345678',
+    ).run();
+    expect(
+      repeat.favoritesPushed,
+      0,
+      reason: 'already pushed favourites must not be reported again',
+    );
   });
 
   test('sync is safe to repeat (idempotent)', () async {
@@ -212,6 +224,7 @@ void main() {
     await service.run();
     await service.run();
 
-    expect(collectionsCreated, 1, reason: 'collection is uploaded once, then reused');
+    expect(collectionsCreated, 1,
+        reason: 'collection is uploaded once, then reused');
   });
 }

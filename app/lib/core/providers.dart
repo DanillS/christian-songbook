@@ -13,10 +13,12 @@ import '../core/repos/submission_repository.dart';
 import '../core/search/embedding_model.dart';
 import '../core/sync/sync_service.dart';
 
-export '../core/api/server_session.dart' show ServerSession, serverSessionProvider;
+export '../core/api/server_session.dart'
+    show ServerSession, serverSessionProvider;
 
 /// Overridden in `main()` with the opened database.
-final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError());
+final databaseProvider =
+    Provider<AppDatabase>((ref) => throw UnimplementedError());
 
 final songRepositoryProvider = Provider<SongRepository>(
   (ref) => SongRepository(
@@ -70,7 +72,8 @@ final setlistsProvider = FutureProvider<List<SetlistSummary>>(
 );
 
 final setlistItemsProvider = FutureProvider.family<List<SetlistItem>, int>(
-  (ref, collectionId) => ref.watch(setlistRepositoryProvider).items(collectionId),
+  (ref, collectionId) =>
+      ref.watch(setlistRepositoryProvider).items(collectionId),
 );
 
 class ThemeModeController extends StateNotifier<ThemeMode> {
@@ -123,20 +126,23 @@ class SyncController extends StateNotifier<AsyncValue<SyncSummary?>> {
     final client = ApiClient(baseUrl: normalized);
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      await client.signInAnonymously(session.state.deviceId);
-      await session.update(
-        baseUrl: normalized,
-        token: client.token,
-        userId: client.userId,
-      );
-      final summary = await SyncService(
-        database,
-        client,
-        deviceId: session.state.deviceId,
-      ).run();
-      await session.update(token: client.token, userId: client.userId);
-      client.close();
-      return summary;
+      try {
+        await client.signInAnonymously(session.state.deviceId);
+        await session.update(
+          baseUrl: normalized,
+          token: client.token,
+          userId: client.userId,
+        );
+        final summary = await SyncService(
+          database,
+          client,
+          deviceId: session.state.deviceId,
+        ).run();
+        await session.update(token: client.token, userId: client.userId);
+        return summary;
+      } finally {
+        client.close();
+      }
     });
     _notifyIfDone();
   }
@@ -154,17 +160,20 @@ class SyncController extends StateNotifier<AsyncValue<SyncSummary?>> {
 
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      if (client.token == null) {
-        await client.signInAnonymously(current.deviceId);
+      try {
+        if (client.token == null) {
+          await client.signInAnonymously(current.deviceId);
+        }
+        final summary = await SyncService(
+          database,
+          client,
+          deviceId: current.deviceId,
+        ).run();
+        await session.update(token: client.token, userId: client.userId);
+        return summary;
+      } finally {
+        client.close();
       }
-      final summary = await SyncService(
-        database,
-        client,
-        deviceId: current.deviceId,
-      ).run();
-      await session.update(token: client.token, userId: client.userId);
-      client.close();
-      return summary;
     });
     _notifyIfDone();
   }
@@ -182,9 +191,13 @@ final syncControllerProvider =
     onDataChanged: () {
       ref.invalidate(favoritesProvider);
       ref.invalidate(setlistsProvider);
+      ref.invalidate(setlistItemsProvider);
       ref.invalidate(submissionsProvider);
       ref.invalidate(pendingSubmissionsProvider);
       ref.invalidate(allSongsProvider);
+      ref.invalidate(songDetailProvider);
+      ref.invalidate(tagsProvider);
+      ref.invalidate(statsProvider);
     },
   );
 });

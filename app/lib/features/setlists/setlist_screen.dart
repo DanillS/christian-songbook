@@ -12,7 +12,8 @@ class SetlistScreen extends ConsumerWidget {
 
   final int collectionId;
 
-  Future<void> _export(BuildContext context, WidgetRef ref, String title, List<SetlistItem> items) async {
+  Future<void> _export(BuildContext context, WidgetRef ref, String title,
+      List<SetlistItem> items) async {
     final buffer = StringBuffer('$title\n\n');
     for (final item in items) {
       buffer.writeln('${item.position}. ${item.title} — ${item.key}');
@@ -25,14 +26,44 @@ class SetlistScreen extends ConsumerWidget {
     }
   }
 
+  Future<void> _delete(
+      BuildContext context, WidgetRef ref, String title) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Удалить сборник?'),
+        content: Text(
+            '«$title» будет удалён с устройства. Песни останутся в каталоге.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Удалить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    await ref.read(setlistRepositoryProvider).delete(collectionId);
+    ref.invalidate(setlistsProvider);
+    ref.invalidate(setlistItemsProvider(collectionId));
+    if (context.mounted) context.pop();
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(setlistItemsProvider(collectionId));
-    final setlists = ref.watch(setlistsProvider).valueOrNull ?? const <SetlistSummary>[];
+    final setlists =
+        ref.watch(setlistsProvider).valueOrNull ?? const <SetlistSummary>[];
     final title = setlists
-        .where((setlist) => setlist.id == collectionId)
-        .map((setlist) => setlist.title)
-        .firstOrNull ?? 'Сборник';
+            .where((setlist) => setlist.id == collectionId)
+            .map((setlist) => setlist.title)
+            .firstOrNull ??
+        'Сборник';
 
     return Scaffold(
       appBar: AppBar(
@@ -41,10 +72,17 @@ class SetlistScreen extends ConsumerWidget {
           itemsAsync.maybeWhen(
             data: (items) => IconButton(
               tooltip: 'Скопировать список',
-              onPressed: items.isEmpty ? null : () => _export(context, ref, title, items),
+              onPressed: items.isEmpty
+                  ? null
+                  : () => _export(context, ref, title, items),
               icon: const Icon(Icons.ios_share),
             ),
             orElse: () => const SizedBox.shrink(),
+          ),
+          IconButton(
+            tooltip: 'Удалить сборник',
+            onPressed: () => _delete(context, ref, title),
+            icon: const Icon(Icons.delete_outline),
           ),
         ],
       ),
@@ -71,13 +109,14 @@ class SetlistScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final item = items[index];
               return Dismissible(
-                key: ValueKey('${item.songNumber}-${item.position}'),
+                key: ValueKey(item.songNumber),
                 direction: DismissDirection.endToStart,
                 background: Container(
                   alignment: Alignment.centerRight,
                   padding: const EdgeInsets.only(right: 24),
                   color: Theme.of(context).colorScheme.errorContainer,
-                  child: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.onErrorContainer),
+                  child: Icon(Icons.delete_outline,
+                      color: Theme.of(context).colorScheme.onErrorContainer),
                 ),
                 onDismissed: (_) async {
                   await ref

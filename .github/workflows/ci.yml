@@ -17,12 +17,15 @@ jobs:
         run: pip install numpy onnxruntime
       - name: Validate catalog
         working-directory: content_cli
-        run: PYTHONPATH=src python -m songbook_cli.cli validate --catalog ../content/demo/catalog.json
+        run: PYTHONPATH=src python -m songbook_cli.cli validate --catalog ../content/msc/catalog.json
+      - name: Content unit tests
+        working-directory: content_cli
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
       - name: Build seed
         working-directory: content_cli
         run: >
           PYTHONPATH=src python -m songbook_cli.cli build
-          --catalog ../content/demo/catalog.json
+          --catalog ../content/msc/catalog.json
           --out ../app/assets/seed
           --audio-out ../app/assets/audio
           --model ../app/assets/models/rubert-tiny2-int8.onnx
@@ -45,7 +48,7 @@ jobs:
         working-directory: content_cli
         run: >
           PYTHONPATH=src python -m songbook_cli.cli build
-          --catalog ../content/demo/catalog.json
+          --catalog ../content/msc/catalog.json
           --out ../app/assets/seed
           --audio-out ../app/assets/audio
           --model ../app/assets/models/rubert-tiny2-int8.onnx

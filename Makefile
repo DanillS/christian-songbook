@@ -1,4 +1,4 @@
-.PHONY: content validate-content import-msc test app api bot build-apk
+.PHONY: content validate-content import-msc test test-content app api bot build-apk
 
 CATALOG ?= ../content/msc/catalog.json
 
@@ -13,13 +13,16 @@ validate-content:
 	cd content_cli && PYTHONPATH=src python3 -m songbook_cli.cli validate \
 		--catalog $(CATALOG)
 
+test-content:
+	cd content_cli && PYTHONPATH=src python3 -m unittest discover -s tests -v
+
 import-msc:
 	cd content_cli && PYTHONPATH=src python3 -m songbook_cli.cli import-msc \
 		--out-catalog ../content/msc/catalog.json \
 		--sheets ../app/assets/sheets \
 		--cache ../content/msc/cache
 
-test:
+test: test-content
 	cd app && flutter analyze && flutter test
 
 app:

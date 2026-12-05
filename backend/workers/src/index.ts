@@ -53,6 +53,16 @@ async function hmac(secret: string, data: string): Promise<Uint8Array> {
 
 const secretOf = (env: Env) => env.AUTH_SECRET ?? env.ADMIN_TOKEN;
 
+/** Constant-time string comparison for signatures and admin tokens. */
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 async function issueToken(userId: string, env: Env): Promise<string> {
   const header = toBase64Url(encoder.encode(JSON.stringify({ alg: 'HS256', typ: 'JWT' })));
   const payload = toBase64Url(
@@ -68,7 +78,7 @@ async function verifyToken(token: string, env: Env): Promise<string | null> {
   const [header, payload, signature] = token.split('.');
   if (!header || !payload || !signature) return null;
   const expected = toBase64Url(await hmac(secretOf(env), `${header}.${payload}`));
-  if (expected !== signature) return null;
+  if (!timingSafeEqual(expected, signature)) return null;
   try {
     const data = JSON.parse(new TextDecoder().decode(fromBase64Url(payload))) as {
       sub?: string;
@@ -220,7 +230,12 @@ app.post('/collections', async (c) => {
     .bind(id, c.get('userId'), parsed.data.title, now, now)
     .run();
 
+  const seenSongs = new Set<number>();
   for (const item of parsed.data.items) {
+    // `collection_item` is keyed by (collection_id, song_id); silently skip
+    // duplicates instead of failing the whole request with a 500.
+    if (seenSongs.has(item.songId)) continue;
+    seenSongs.add(item.songId);
     await c.env.DB.prepare('INSERT INTO collection_item(collection_id, song_id, position, key_override) VALUES (?, ?, ?, ?)')
       .bind(id, item.songId, item.position, item.key ?? null)
       .run();
@@ -231,6 +246,11 @@ app.post('/collections', async (c) => {
 
 app.post('/collections/:id/share', async (c) => {
   const id = c.req.param('id');
+  const owned = await c.env.DB.prepare('SELECT id FROM collection WHERE id = ? AND owner_id = ?')
+    .bind(id, c.get('userId'))
+    .first();
+  if (!owned) return c.json({ error: 'not_found' }, 404);
+
   const slug = crypto.randomUUID().slice(0, 8);
   await c.env.DB.prepare('UPDATE collection SET is_public = 1, share_slug = ?, updated_at = ? WHERE id = ? AND owner_id = ?')
     .bind(slug, Math.floor(Date.now() / 1000), id, c.get('userId'))
@@ -274,7 +294,7 @@ app.get('/submissions/mine', async (c) => {
 // ---------------------------------------------------------------------------
 
 function requireAdmin(c: any): boolean {
-  return c.req.header('X-Admin-Token') === c.env.ADMIN_TOKEN;
+  return timingSafeEqual(c.req.header('X-Admin-Token') ?? '', c.env.ADMIN_TOKEN);
 }
 
 app.get('/admin/submissions', async (c) => {
@@ -302,9 +322,12 @@ app.post('/admin/submissions/:id/:decision', async (c) => {
   const body = await c.req.json().catch(() => ({}));
   const comment = typeof body?.comment === 'string' ? body.comment.slice(0, 1000) : null;
 
-  await c.env.DB.prepare('UPDATE submission SET status = ?, moderator_comment = ?, updated_at = ? WHERE id = ?')
+  const updated = await c.env.DB.prepare('UPDATE submission SET status = ?, moderator_comment = ?, updated_at = ? WHERE id = ?')
     .bind(status, comment, Math.floor(Date.now() / 1000), id)
     .run();
+  if (((updated.meta as { changes?: number }).changes ?? 0) === 0) {
+    return c.json({ error: 'not_found' }, 404);
+  }
 
   await c.env.DB.prepare('INSERT INTO audit_log(actor_id, action, entity, entity_id, created_at) VALUES (?, ?, ?, ?, ?)')
     .bind('admin', decision, 'submission', id, Math.floor(Date.now() / 1000))

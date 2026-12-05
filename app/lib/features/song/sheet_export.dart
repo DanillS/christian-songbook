@@ -14,8 +14,18 @@ class SheetExporter {
 
   static Future<void> share(SongDetail song, {String? key}) async {
     final bytes = await build(song, key: key);
-    await Printing.sharePdf(bytes: bytes, filename: 'song-${song.number}.pdf');
+    await Printing.sharePdf(bytes: bytes, filename: fileName(song));
   }
+
+  /// Printed header for the exported sheet.  Uses the collection label
+  /// (`PV-693` -> `693`) rather than the internal database id.
+  static String headerTitle(SongDetail song) =>
+      '№ ${song.summary.labelNumber} · ${song.title}';
+
+  /// Shared file name.  Also uses the printed collection number so the file
+  /// matches the sheet even when the internal id differs.
+  static String fileName(SongDetail song) =>
+      'song-${song.summary.labelNumber}.pdf';
 
   /// Renders the PDF in memory (kept separate from sharing so it is testable).
   ///
@@ -24,7 +34,8 @@ class SheetExporter {
     final displayKey = key ?? song.key;
     final chords = displayKey == song.key
         ? song.chords
-        : transposeProgression(song.chords, fromKey: song.key, toKey: displayKey);
+        : transposeProgression(song.chords,
+            fromKey: song.key, toKey: displayKey);
     final font = pw.Font.ttf(await rootBundle.load(_fontAsset));
     final document = pw.Document(
       theme: pw.ThemeData.withFont(base: font, bold: font, italic: font),
@@ -38,24 +49,28 @@ class SheetExporter {
           pw.Container(
             padding: const pw.EdgeInsets.only(bottom: 8),
             decoration: const pw.BoxDecoration(
-              border: pw.Border(bottom: pw.BorderSide(color: PdfColors.grey400)),
+              border:
+                  pw.Border(bottom: pw.BorderSide(color: PdfColors.grey400)),
             ),
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  '№ ${song.number} · ${song.title}',
-                  style: const pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+                  headerTitle(song),
+                  style: const pw.TextStyle(
+                      fontSize: 20, fontWeight: pw.FontWeight.bold),
                 ),
                 pw.SizedBox(height: 6),
                 pw.Text(
                   'Тональность $displayKey · ${song.summary.tempo} bpm · ${song.meter}',
-                  style: const pw.TextStyle(fontSize: 11, color: PdfColors.grey800),
+                  style: const pw.TextStyle(
+                      fontSize: 11, color: PdfColors.grey800),
                 ),
                 if (song.summary.tags.isNotEmpty)
                   pw.Text(
                     song.summary.tags.join(' · '),
-                    style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
+                    style: const pw.TextStyle(
+                        fontSize: 10, color: PdfColors.grey600),
                   ),
               ],
             ),
@@ -70,7 +85,8 @@ class SheetExporter {
               ),
               child: pw.Text(
                 'Аккорды: ${chords.join('  –  ')}',
-                style: const pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
+                style: const pw.TextStyle(
+                    fontSize: 12, fontWeight: pw.FontWeight.bold),
               ),
             ),
           pw.SizedBox(height: 16),
@@ -104,7 +120,8 @@ class SheetExporter {
                       style: pw.TextStyle(
                         fontSize: 13,
                         lineSpacing: 3,
-                        fontWeight: stanza.isRefrain ? pw.FontWeight.bold : null,
+                        fontWeight:
+                            stanza.isRefrain ? pw.FontWeight.bold : null,
                       ),
                     ),
                   ),

@@ -9,7 +9,8 @@ class SubmissionFormScreen extends ConsumerStatefulWidget {
   const SubmissionFormScreen({super.key});
 
   @override
-  ConsumerState<SubmissionFormScreen> createState() => _SubmissionFormScreenState();
+  ConsumerState<SubmissionFormScreen> createState() =>
+      _SubmissionFormScreenState();
 }
 
 class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
@@ -55,41 +56,57 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
     }
 
     setState(() => _saving = true);
-    final repository = ref.read(submissionRepositoryProvider);
-    await repository.create(
-      type: 'song_text',
-      status: 'queued',
-      payload: {
-        'title': _title.text.trim(),
-        'key': _key,
-        'tags': _tags.text
-            .split(',')
-            .map((tag) => tag.trim())
-            .where((tag) => tag.isNotEmpty)
-            .toList(),
-        'stanzas': stanzas,
-      },
-    );
-    ref.invalidate(submissionsProvider);
-    ref.invalidate(pendingSubmissionsProvider);
+    var saved = false;
+    try {
+      final repository = ref.read(submissionRepositoryProvider);
+      await repository.create(
+        type: 'song_text',
+        status: 'queued',
+        payload: {
+          'title': _title.text.trim(),
+          'key': _key,
+          'tags': _tags.text
+              .split(',')
+              .map((tag) => tag.trim())
+              .where((tag) => tag.isNotEmpty)
+              .toList(),
+          'stanzas': stanzas,
+        },
+      );
+      saved = true;
+      ref.invalidate(submissionsProvider);
+      ref.invalidate(pendingSubmissionsProvider);
 
-    final wasAuthorized = ref.read(serverSessionProvider).isAuthorized;
-    if (wasAuthorized) {
-      await ref.read(syncControllerProvider.notifier).sync();
-    }
-    final failed = wasAuthorized && ref.read(syncControllerProvider).hasError;
+      final wasAuthorized = ref.read(serverSessionProvider).isAuthorized;
+      if (wasAuthorized) {
+        await ref.read(syncControllerProvider.notifier).sync();
+      }
+      final failed = wasAuthorized && ref.read(syncControllerProvider).hasError;
 
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          wasAuthorized && !failed
-              ? 'Заявка отправлена на проверку.'
-              : 'Заявка сохранена. Отправится при следующей синхронизации.',
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            wasAuthorized && !failed
+                ? 'Заявка отправлена на проверку.'
+                : 'Заявка сохранена. Отправится при следующей синхронизации.',
+          ),
         ),
-      ),
-    );
-    context.pop();
+      );
+      context.pop();
+    } on Object catch (error) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            saved
+                ? 'Заявка сохранена, но синхронизация не удалась: $error'
+                : 'Не удалось сохранить заявку: $error',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -121,8 +138,9 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
                 labelText: 'Название песни',
                 hintText: 'Например: Великий Бог',
               ),
-              validator: (value) =>
-                  value == null || value.trim().length < 2 ? 'Введите название' : null,
+              validator: (value) => value == null || value.trim().length < 2
+                  ? 'Введите название'
+                  : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
@@ -154,8 +172,9 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
                 hintText: 'Куплеты отделяйте пустой строкой.',
                 alignLabelWithHint: true,
               ),
-              validator: (value) =>
-                  value == null || value.trim().length < 10 ? 'Введите текст песни' : null,
+              validator: (value) => value == null || value.trim().length < 10
+                  ? 'Введите текст песни'
+                  : null,
             ),
             const SizedBox(height: 8),
             Text(
