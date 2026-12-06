@@ -40,7 +40,9 @@ class SetlistRepository {
 
   Future<List<SetlistItem>> items(int collectionId) async {
     final rows = _database.db.select('''
-      SELECT ci.song_id, ci.position, COALESCE(ci.key_override, s.song_key) AS song_key, s.title
+      SELECT ci.song_id, ci.position,
+             COALESCE(ci.key_override, s.song_key) AS song_key, s.title,
+             (SELECT b.title FROM book b WHERE b.id = s.book_id) AS book_title
       FROM collection_item ci
       JOIN song s ON s.number = ci.song_id
       WHERE ci.collection_id = ?
@@ -54,6 +56,7 @@ class SetlistRepository {
             title: row['title'] as String,
             key: row['song_key'] as String,
             position: row['position'] as int,
+            bookTitle: row['book_title'] as String?,
           ),
         )
         .toList();

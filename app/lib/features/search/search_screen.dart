@@ -218,7 +218,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
           );
         }
-        return SongTile(song: result.items[index - 1], showScore: true);
+        return SongTile(
+          song: result.items[index - 1],
+          showScore: true,
+          showBook: true,
+        );
       },
     );
   }

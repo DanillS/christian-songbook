@@ -29,10 +29,10 @@ class SyncSummary {
     if (total == 0) return 'Всё уже синхронизировано.';
     final parts = <String>[
       if (favoritesPushed > 0) 'избранное ↑$favoritesPushed',
-      if (collectionsPushed > 0) 'сборники ↑$collectionsPushed',
+      if (collectionsPushed > 0) 'подборки ↑$collectionsPushed',
       if (submissionsPushed > 0) 'заявки ↑$submissionsPushed',
       if (favoritesPulled > 0) 'избранное ↓$favoritesPulled',
-      if (collectionsPulled > 0) 'сборники ↓$collectionsPulled',
+      if (collectionsPulled > 0) 'подборки ↓$collectionsPulled',
     ];
     return 'Синхронизировано: ${parts.join(', ')}.';
   }
@@ -245,7 +245,7 @@ class SyncService {
       [
         (item['title'] as String?)?.trim().isNotEmpty == true
             ? item['title'] as String
-            : 'Сборник',
+            : 'Подборка',
         item['is_public'] ?? 0,
         item['share_slug'],
         remoteId,

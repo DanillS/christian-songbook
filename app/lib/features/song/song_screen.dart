@@ -28,6 +28,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     await ref.read(favoriteRepositoryProvider).toggle(widget.songNumber);
     ref.invalidate(favoritesProvider);
     ref.invalidate(allSongsProvider);
+    ref.invalidate(bookSongsProvider);
     ref.invalidate(songDetailProvider(widget.songNumber));
     ref.invalidate(statsProvider);
   }
@@ -52,7 +53,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     ref.invalidate(setlistsProvider);
     if (!mounted || added != false) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Эта песня уже есть в сборнике')),
+      const SnackBar(content: Text('Эта песня уже есть в подборке')),
     );
   }
 
@@ -115,7 +116,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Добавить в сборник',
+            tooltip: 'Добавить в подборку',
             onPressed: () => _openSetlists(song),
             icon: const Icon(Icons.playlist_add),
           ),
@@ -172,6 +173,16 @@ class _SongScreenState extends ConsumerState<SongScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
         children: [
+          if (song.summary.bookTitle != null) ...[
+            Text(
+              song.summary.bookTitle!,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: muted,
+                letterSpacing: 0.6,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
           Text(
             song.title,
             style: theme.textTheme.headlineSmall?.copyWith(
@@ -421,7 +432,7 @@ class _AddToSetlistSheet extends ConsumerWidget {
                     ),
                     ListTile(
                       leading: const Icon(Icons.add),
-                      title: const Text('Новый сборник'),
+                      title: const Text('Новая подборка'),
                       onTap: () async {
                         final name = await _askTitle(context);
                         if (name == null || name.trim().isEmpty) return;
@@ -449,7 +460,7 @@ Future<String?> _askTitle(BuildContext context) {
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Название сборника'),
+      title: const Text('Название подборки'),
       content: TextField(
         controller: controller,
         autofocus: true,

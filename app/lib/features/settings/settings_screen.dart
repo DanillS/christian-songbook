@@ -123,7 +123,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Приложение работает офлайн. Сервер нужен только для синхронизации '
-                    'избранного и сборников и для отправки заявок редактору.',
+                    'избранного и подборок и для отправки заявок редактору.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -247,12 +247,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     error: (error, _) => Text('Ошибка: $error'),
                     data: (stats) => Column(
                       children: [
+                        _row(theme, 'Сборников', '${stats['books']}'),
                         _row(theme, 'Песен', '${stats['songs']}'),
                         _row(theme, 'Куплетов', '${stats['stanzas']}'),
                         _row(theme, 'Тем', '${stats['tags']}'),
                         _row(theme, 'В избранном', '${stats['favorites']}'),
-                        _row(theme, 'Сборник',
-                            database.meta('collection_title') ?? '—'),
                       ],
                     ),
                   ),
@@ -270,14 +269,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   Text('О приложении', style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
-                    'Сборник работает без интернета: тексты, поиск, избранное и сборники хранятся на устройстве. '
+                    'Приложение работает без интернета: тексты, поиск, избранное и подборки хранятся на устройстве. '
                     'Поиск по смыслу считается локально (ONNX rubert-tiny2, с откатом на TF-IDF), без отправки данных в сеть.',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _row(theme, 'Версия', '0.4.2'),
+                  _row(theme, 'Версия', '0.5.0'),
                   _row(theme, 'Схема данных', database.meta('schema') ?? '—'),
                   _row(theme, 'Формат', 'пакеты контента + локальная БД'),
                 ],

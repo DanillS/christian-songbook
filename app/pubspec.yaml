@@ -1,7 +1,7 @@
 name: songbook
 description: Офлайн-сборник христианских песен с локальным поиском.
 publish_to: "none"
-version: 0.4.2+6
+version: 0.5.0+7
 
 environment:
   sdk: ">=3.4.0 <4.0.0"

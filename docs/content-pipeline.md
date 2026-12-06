@@ -38,17 +38,60 @@
 - строки не пустые;
 - `sheet`/`audio` — пути внутри `app/assets`, проверяются при сборке.
 
+## Библиотека сборников
+
+`content/library.json` описывает все сборники приложения. Каждый каталог
+остаётся самостоятельным JSON-файлом, а манифест задаёт порядок, префикс,
+язык и диапазон внутренних id:
+
+```json
+{
+  "schema": 1,
+  "books": [
+    {
+      "id": 1,
+      "title": "Песнь Возрождения",
+      "prefix": "PV",
+      "language": "ru",
+      "catalog": "msc/catalog.json",
+      "number_base": 10
+    },
+    {
+      "id": 2,
+      "title": "Прекрасный удел",
+      "prefix": "PU",
+      "language": "ru",
+      "catalog": "collections/02-prekrasnyi-udel.json",
+      "number_base": 1000
+    }
+  ]
+}
+```
+
+При загрузке библиотеки (`load_library`) для каждой песни:
+
+- внутренний `number` = `number_base + порядковый номер` — поэтому id уникальны
+  между сборниками, а избранное/подборки продолжают работать;
+- `idx` = `<prefix>-<номер>` — печатный номер внутри сборника (`PU-042` → 42);
+- `book_id` связывает песню со строкой таблицы `book`.
+
+Для «Песни Возрождения» `number_base = 10`, поэтому давние id 11–810 не
+меняются и пользовательские данные переживают обновление. Остальные сборники
+получают диапазоны 1000, 2000, … 12000.
+
 ## Сборка
 
 ```bash
 cd content_cli
 PYTHONPATH=src python3 -m songbook_cli.cli build \
-  --catalog ../content/msc/catalog.json \
+  --library ../content/library.json \
   --out ../app/assets/seed \
   --pack-id texts-ru-msc \
   --model ../app/assets/models/rubert-tiny2-int8.onnx \
   --vocab ../app/assets/models/vocab.txt
 ```
+
+Для одиночного каталога по-прежнему работает `--catalog path/to/catalog.json`.
 
 `--model` и `--vocab` включают расчёт семантических векторов. Нужны `numpy` и
 `onnxruntime` (`pip install -e "content_cli[semantic]"`). Если их нет, сборка
@@ -60,7 +103,7 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 
 | Файл | Что внутри |
 |---|---|
-| `app/assets/seed/songs.sqlite` | `song` (`idx`, `credit`, `sheet`, `audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm`, `song_embedding` |
+| `app/assets/seed/songs.sqlite` | `book`, `song` (`idx`, `book_id`, `credit`, `sheet`, `audio`), `stanza`, `tag`, `song_fts`, `song_term`, `term_idf`, `song_norm`, `song_embedding` |
 | `app/assets/audio/` | пусто: записи не входят в поставку (см. «Аудио» ниже) |
 | `app/assets/sheets/PV-XXX.pdf` | 800 официальных листов импортированной коллекции |
 | `app/assets/seed/pack.json` | манифест: версия, размеры, `sha256`, список файлов, блок `ai` (модель, размерность) |
@@ -87,10 +130,15 @@ PYTHONPATH=src python3 -m songbook_cli.cli build \
 
 ## Импорт mscmusic.org
 
-Коллекция №4 «Песни Христиан, Том 1 (Песнь Возрождения)» — единственный
-каталог приложения: `content/msc/catalog.json`, 800 песен `PV-001`–`PV-800`.
+Коллекция №4 «Песни Христиан, Том 1 (Песнь Возрождения)» — первый сборник
+приложения: `content/msc/catalog.json`, 800 песен `PV-001`–`PV-800`.
 Права подтверждены владельцем проекта; подробности и команды — в
 [`content/msc/README.md`](../content/msc/README.md).
+
+Остальные 12 сборников лежат в [`content/collections/`](../content/collections/)
+и импортированы из приложения «Сборники христиан» скриптом
+`tools/import_collections_app.py`. Подробности и права — в
+[`content/collections/README.md`](../content/collections/README.md).
 
 ```bash
 python3 -m pip install -e "content_cli[sheets]"   # добавляет pypdf
@@ -105,7 +153,7 @@ make content        # по умолчанию собирает content/msc/catal
 ## Проверка
 
 ```bash
-PYTHONPATH=src python3 -m songbook_cli.cli validate --catalog ../content/msc/catalog.json
+PYTHONPATH=src python3 -m songbook_cli.cli validate --library ../content/library.json
 PYTHONPATH=src python3 -m songbook_cli.cli stats --db ../app/assets/seed/songs.sqlite
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
@@ -114,6 +162,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 1. Для песен mscmusic.org — поправить импортёр и выполнить `make import-msc`
    (кэш переиспользуется) либо добавить объект в `content/msc/catalog.json`.
+   Для остальных сборников — добавить/поправить JSON в `content/collections/`
+   и при необходимости строку в `content/library.json`.
 2. Запустить `make validate-content`, затем `make content`.
 3. `flutter test` — проверки БД подхватят новый сид.
 4. Для реального релиза: загрузить `songs.sqlite`, ноты и `pack.json` в R2,

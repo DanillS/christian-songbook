@@ -30,10 +30,23 @@ void main() {
 
   test('catalog is readable offline', () async {
     final all = await songs.all();
-    expect(all.length, 800);
+    expect(all.length, 5152);
     expect(all.first.number, 11);
     expect(all.first.idx, 'PV-001');
     expect(all.first.title, isNotEmpty);
+  });
+
+  test('library exposes all hymn books and scopes songs by book', () async {
+    final books = await songs.books();
+    expect(books.length, 13);
+    expect(books.first.title, 'Песнь Возрождения');
+    expect(books.map((book) => book.songCount).reduce((a, b) => a + b), 5152);
+
+    final second = await songs.all(bookId: 2);
+    expect(second.length, 370);
+    expect(second.every((song) => song.bookTitle == 'Прекрасный удел'), isTrue);
+    expect(second.first.idx, 'PU-001');
+    expect(second.first.labelNumber, '1');
   });
 
   test('song detail contains stanzas, notes and no invented chords', () async {
@@ -58,11 +71,12 @@ void main() {
     expect(outcome.items.first.score, isNotNull);
   });
 
-  test('finds a song by its printed collection number', () async {
+  test('finds songs by a printed number in every hymn book', () async {
     final outcome = await songs.search('5');
-    expect(outcome.items.single.number, 15);
-    expect(outcome.items.single.idx, 'PV-005');
-    expect(outcome.items.single.labelNumber, '5');
+    expect(outcome.items, isNotEmpty);
+    expect(outcome.items.every((song) => song.labelNumber == '5'), isTrue);
+    expect(outcome.items.first.number, 15);
+    expect(outcome.items.first.idx, 'PV-005');
   });
 
   test('imported song has offline notes, credit and collection number',
@@ -76,8 +90,8 @@ void main() {
     expect(detail.credit, contains('Слова'));
 
     final found = await songs.search('693');
-    expect(found.items.single.idx, 'PV-693');
-    expect(found.items.single.labelNumber, '693');
+    final pv693 = found.items.firstWhere((song) => song.idx == 'PV-693');
+    expect(pv693.labelNumber, '693');
   });
 
   test('every imported score is bundled and is a real PDF', () async {

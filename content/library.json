@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "books": [
+    {
+      "id": 1,
+      "title": "Песнь Возрождения",
+      "prefix": "PV",
+      "language": "ru",
+      "description": "Песни Христиан, Том 1. 800 песен. Музыкально-хоровой отдел МСЦ ЕХБ.",
+      "catalog": "msc/catalog.json",
+      "number_base": 10
+    },
+    {
+      "id": 2,
+      "title": "Прекрасный удел",
+      "prefix": "PU",
+      "language": "ru",
+      "description": "Сборник духовных песен «Прекрасный удел».",
+      "catalog": "collections/02-prekrasnyi-udel.json",
+      "number_base": 1000
+    },
+    {
+      "id": 3,
+      "title": "Тебе пою о мой Спаситель",
+      "prefix": "TS",
+      "language": "ru",
+      "description": "Сборник духовных песен «Тебе пою, о мой Спаситель».",
+      "catalog": "collections/03-tebe-poyu-o-moy-spasitel.json",
+      "number_base": 2000
+    },
+    {
+      "id": 4,
+      "title": "Держись Христа",
+      "prefix": "DH",
+      "language": "ru",
+      "description": "Сборник духовных песен «Держись Христа».",
+      "catalog": "collections/04-derzhis-hrista.json",
+      "number_base": 3000
+    },
+    {
+      "id": 5,
+      "title": "Песни Юности. Том 1",
+      "prefix": "PY",
+      "language": "ru",
+      "description": "Молодёжный сборник духовных песен «Песни Юности», том 1.",
+      "catalog": "collections/05-pesni-yunosti-tom-1.json",
+      "number_base": 4000
+    },
+    {
+      "id": 6,
+      "title": "Юность Иисусу",
+      "prefix": "YI",
+      "language": "ru",
+      "description": "Молодёжный сборник духовных песен «Юность Иисусу».",
+      "catalog": "collections/06-yunost-iisusu.json",
+      "number_base": 5000
+    },
+    {
+      "id": 7,
+      "title": "Тукэ гилябарав Дэйвла",
+      "prefix": "TG",
+      "language": "os",
+      "description": "Осетинский сборник духовных песен «Тукэ гилябарав Дэйвла».",
+      "catalog": "collections/07-tuke-gilyabarav-deyvla.json",
+      "number_base": 6000
+    },
+    {
+      "id": 8,
+      "title": "Нэйвэ гиля",
+      "prefix": "NG",
+      "language": "os",
+      "description": "Осетинский сборник духовных песен «Нэйвэ гиля».",
+      "catalog": "collections/08-neyve-gilya.json",
+      "number_base": 7000
+    },
+    {
+      "id": 9,
+      "title": "Утро жизни",
+      "prefix": "UL",
+      "language": "ru",
+      "description": "Детский сборник духовных песен «Утро жизни».",
+      "catalog": "collections/09-utro-zhizni.json",
+      "number_base": 8000
+    },
+    {
+      "id": 10,
+      "title": "Пісні спасенних",
+      "prefix": "PS",
+      "language": "uk",
+      "description": "Український збірник духовних пісень «Пісні спасенних».",
+      "catalog": "collections/10-pisni-spasennyh.json",
+      "number_base": 9000
+    },
+    {
+      "id": 11,
+      "title": "Razele Cerului",
+      "prefix": "RC",
+      "language": "ro",
+      "description": "Culegere de cântări creștine „Razele Cerului”.",
+      "catalog": "collections/11-razele-cerului.json",
+      "number_base": 10000
+    },
+    {
+      "id": 12,
+      "title": "Мої джерела - у Христі",
+      "prefix": "MD",
+      "language": "uk",
+      "description": "Український збірник духовних пісень «Мої джерела — у Христі».",
+      "catalog": "collections/12-moi-dzherela-u-hristi.json",
+      "number_base": 11000
+    },
+    {
+      "id": 13,
+      "title": "Осетинский сборник",
+      "prefix": "OS",
+      "language": "os",
+      "description": "Сборник духовных песен на осетинском языке.",
+      "catalog": "collections/13-osetinskiy-sbornik.json",
+      "number_base": 12000
+    }
+  ]
+}

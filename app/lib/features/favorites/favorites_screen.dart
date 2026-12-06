@@ -32,7 +32,7 @@ class FavoritesScreen extends ConsumerWidget {
               action: FilledButton.icon(
                 onPressed: () => context.go('/library'),
                 icon: const Icon(Icons.library_music),
-                label: const Text('Открыть сборник'),
+                label: const Text('Открыть сборники'),
               ),
             );
           }
@@ -50,7 +50,8 @@ class FavoritesScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 96),
               itemCount: songs.length,
               separatorBuilder: (_, __) => const Divider(indent: 76),
-              itemBuilder: (context, index) => SongTile(song: songs[index]),
+              itemBuilder: (context, index) =>
+                  SongTile(song: songs[index], showBook: true),
             ),
           );
         },

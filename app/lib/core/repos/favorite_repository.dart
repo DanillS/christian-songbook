@@ -12,6 +12,8 @@ class FavoriteRepository {
   Future<List<SongSummary>> list() async {
     final rows = _database.db.select('''
       SELECT s.number, s.idx, s.title, s.song_key, s.tempo,
+             s.book_id AS book_id,
+             (SELECT b.title FROM book b WHERE b.id = s.book_id) AS book_title,
              (SELECT GROUP_CONCAT(t.title, '|')
                 FROM song_tag st JOIN tag t ON t.id = st.tag_id
                WHERE st.song_id = s.number) AS tags,
@@ -31,6 +33,8 @@ class FavoriteRepository {
             tempo: row['tempo'] as int,
             tags: (row['tags'] as String?)?.split('|') ?? const [],
             isFavorite: true,
+            bookId: row['book_id'] as int?,
+            bookTitle: row['book_title'] as String?,
           ),
         )
         .toList();

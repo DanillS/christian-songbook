@@ -119,7 +119,12 @@ class AppDatabase {
   /// `ADD COLUMN IF NOT EXISTS`, so check `table_info` first).
   static void _migrate(Database db) {
     const extraColumns = {
-      'song': {'audio': 'TEXT', 'sheet': 'TEXT', 'credit': 'TEXT'},
+      'song': {
+        'audio': 'TEXT',
+        'sheet': 'TEXT',
+        'credit': 'TEXT',
+        'book_id': 'INTEGER',
+      },
       'collection': {'remote_id': 'TEXT'},
       'submission': {'remote_id': 'TEXT'},
     };
@@ -159,6 +164,15 @@ class AppDatabase {
       final seedHasCredit = db
           .select('PRAGMA content_seed.table_info(song)')
           .any((row) => row['name'] == 'credit');
+      final seedHasBookId = db
+          .select('PRAGMA content_seed.table_info(song)')
+          .any((row) => row['name'] == 'book_id');
+      final seedHasBook = db
+          .select(
+            "SELECT 1 FROM content_seed.sqlite_master "
+            "WHERE type = 'table' AND name = 'book'",
+          )
+          .isNotEmpty;
 
       db.execute('BEGIN IMMEDIATE');
       try {
@@ -170,15 +184,25 @@ class AppDatabase {
           'stanza',
           'song_fts',
           'song',
+          'book',
           'tag',
           'term_idf',
         ]) {
           db.execute('DELETE FROM $table');
         }
 
+        if (seedHasBook) {
+          db.execute(
+            'INSERT INTO book(id, title, prefix, language, description, sort_order) '
+            'SELECT id, title, prefix, language, description, sort_order '
+            'FROM content_seed.book',
+          );
+        }
+
         final songColumns = [
           'id',
           'idx',
+          if (seedHasBookId) 'book_id',
           'number',
           'title',
           'title_norm',

@@ -36,7 +36,8 @@ void main() {
 
     final songs = SongRepository(database);
     final all = await songs.all();
-    expect(all.length, 800);
+    expect(all.length, 5152);
+    expect((await songs.books()).length, 13);
 
     final imported = await songs.detail(11);
     expect(imported!.sheetAsset, 'assets/sheets/PV-001.pdf');
@@ -64,6 +65,6 @@ void main() {
     database.refreshContent(seed.path);
     final vectors =
         database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
-    expect(vectors, 800);
+    expect(vectors, 5152);
   });
 }

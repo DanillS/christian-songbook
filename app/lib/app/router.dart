@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/favorites/favorites_screen.dart';
+import '../features/library/books_screen.dart';
 import '../features/library/library_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/setlists/setlist_screen.dart';
@@ -26,7 +27,16 @@ GoRouter createRouter() {
             routes: [
               GoRoute(
                 path: '/library',
-                builder: (context, state) => const LibraryScreen(),
+                builder: (context, state) => const BooksScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':book',
+                    builder: (context, state) => LibraryScreen(
+                      bookId:
+                          int.tryParse(state.pathParameters['book'] ?? '') ?? 0,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

@@ -51,6 +51,18 @@ final allSongsProvider = FutureProvider<List<SongSummary>>(
   (ref) => ref.watch(songRepositoryProvider).all(),
 );
 
+final booksProvider = FutureProvider<List<BookSummary>>(
+  (ref) => ref.watch(songRepositoryProvider).books(),
+);
+
+final bookSongsProvider = FutureProvider.family<List<SongSummary>, int>(
+  (ref, bookId) => ref.watch(songRepositoryProvider).all(bookId: bookId),
+);
+
+final bookTagsProvider = FutureProvider.family<List<String>, int>(
+  (ref, bookId) => ref.watch(songRepositoryProvider).tags(bookId: bookId),
+);
+
 final tagsProvider = FutureProvider<List<String>>(
   (ref) => ref.watch(songRepositoryProvider).tags(),
 );
@@ -195,6 +207,7 @@ final syncControllerProvider =
       ref.invalidate(submissionsProvider);
       ref.invalidate(pendingSubmissionsProvider);
       ref.invalidate(allSongsProvider);
+      ref.invalidate(bookSongsProvider);
       ref.invalidate(songDetailProvider);
       ref.invalidate(tagsProvider);
       ref.invalidate(statsProvider);

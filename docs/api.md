@@ -18,7 +18,7 @@ GET /health
 GET /packs
 → 200 {
   "items": [
-    { "id": "texts-ru-msc", "kind": "texts+audio", "version": "abc123", "schema": 1,
+    { "id": "texts-ru-msc", "kind": "texts+audio", "version": "abc123", "schema": 2,
       "manifest": { "files": [{ "path": "songs.sqlite", "sha256": "…", "bytes": 180224 },
                               { "path": "audio/sb-001.wav", "sha256": "…", "bytes": 819200 }] },
       "publishedAt": 1700000000 }

@@ -7,7 +7,9 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/song_tile.dart';
 
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({super.key});
+  const LibraryScreen({super.key, required this.bookId});
+
+  final int bookId;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -18,12 +20,27 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final songsAsync = ref.watch(allSongsProvider);
-    final tagsAsync = ref.watch(tagsProvider);
+    final songsAsync = ref.watch(bookSongsProvider(widget.bookId));
+    final tagsAsync = ref.watch(bookTagsProvider(widget.bookId));
+    final books = ref.watch(booksProvider).valueOrNull ?? const [];
+    final book = books.where((item) => item.id == widget.bookId).firstOrNull;
+    final title = book?.title ?? 'Сборник';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Сборник'),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+            if (book != null)
+              Text(
+                '${book.prefix} · ${book.songCount} песен',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Настройки',

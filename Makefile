@@ -1,17 +1,17 @@
 .PHONY: content validate-content import-msc test test-content app api bot build-apk
 
-CATALOG ?= ../content/msc/catalog.json
+LIBRARY ?= ../content/library.json
 
 content:
 	cd content_cli && PYTHONPATH=src python3 -m songbook_cli.cli build \
-		--catalog $(CATALOG) --out ../app/assets/seed \
+		--library $(LIBRARY) --out ../app/assets/seed \
 		--audio-out ../app/assets/audio --pack-id texts-ru-msc \
 		--model ../app/assets/models/rubert-tiny2-int8.onnx \
 		--vocab ../app/assets/models/vocab.txt
 
 validate-content:
 	cd content_cli && PYTHONPATH=src python3 -m songbook_cli.cli validate \
-		--catalog $(CATALOG)
+		--library $(LIBRARY)
 
 test-content:
 	cd content_cli && PYTHONPATH=src python3 -m unittest discover -s tests -v

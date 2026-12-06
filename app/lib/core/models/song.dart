@@ -3,6 +3,22 @@ library;
 
 import 'dart:convert';
 
+class BookSummary {
+  const BookSummary({
+    required this.id,
+    required this.title,
+    required this.prefix,
+    required this.language,
+    required this.songCount,
+  });
+
+  final int id;
+  final String title;
+  final String prefix;
+  final String language;
+  final int songCount;
+}
+
 class SongSummary {
   const SongSummary({
     required this.number,
@@ -13,6 +29,8 @@ class SongSummary {
     required this.tags,
     required this.isFavorite,
     this.score,
+    this.bookId,
+    this.bookTitle,
   });
 
   final int number;
@@ -22,6 +40,10 @@ class SongSummary {
   final int tempo;
   final List<String> tags;
   final bool isFavorite;
+
+  /// Hymn book this song belongs to (null for very old databases).
+  final int? bookId;
+  final String? bookTitle;
 
   /// Relevance score when the item comes from a search.
   final double? score;
@@ -42,6 +64,8 @@ class SongSummary {
         tags: tags,
         isFavorite: isFavorite ?? this.isFavorite,
         score: score ?? this.score,
+        bookId: bookId,
+        bookTitle: bookTitle,
       );
 }
 
@@ -102,12 +126,14 @@ class SetlistItem {
     required this.title,
     required this.key,
     required this.position,
+    this.bookTitle,
   });
 
   final int songNumber;
   final String title;
   final String key;
   final int position;
+  final String? bookTitle;
 }
 
 List<String> parseChords(String? raw) {

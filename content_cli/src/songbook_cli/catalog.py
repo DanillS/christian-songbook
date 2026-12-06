@@ -33,6 +33,8 @@ class Song:
     credit: str | None = None
     sheet: str | None = None
     audio: str | None = None
+    book_id: int | None = None
+    language: str = "ru"
 
     @property
     def body(self) -> str:

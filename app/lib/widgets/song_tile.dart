@@ -4,10 +4,16 @@ import 'package:go_router/go_router.dart';
 import '../../core/models/song.dart';
 
 class SongTile extends StatelessWidget {
-  const SongTile({super.key, required this.song, this.showScore = false});
+  const SongTile({
+    super.key,
+    required this.song,
+    this.showScore = false,
+    this.showBook = false,
+  });
 
   final SongSummary song;
   final bool showScore;
+  final bool showBook;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +44,7 @@ class SongTile extends StatelessWidget {
       ),
       subtitle: Text(
         [
+          if (showBook && song.bookTitle != null) song.bookTitle!,
           if (song.tags.isNotEmpty) song.tags.take(2).join(' · '),
           '${song.key} · ${song.tempo} bpm',
         ].join('  ·  '),

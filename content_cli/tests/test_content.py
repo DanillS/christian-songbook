@@ -12,6 +12,7 @@ from pathlib import Path
 from songbook_cli.audio import build_audio
 from songbook_cli.build import build_seed, db_stats
 from songbook_cli.catalog import CatalogError, load_catalog
+from songbook_cli.library import load_library
 from songbook_cli.pack import build_manifest
 from songbook_cli.text import normalize, stem, tokenize
 
@@ -146,7 +147,7 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(entry["sha256"], digest)
         self.assertEqual(entry["path"], "songs.sqlite")
         self.assertEqual(manifest["version"], digest[:12])
-        self.assertEqual(manifest["schema"], 1)
+        self.assertEqual(manifest["schema"], 2)
 
     def test_audio_is_generated_only_for_songs_with_chords(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -168,6 +169,51 @@ class BuildTests(unittest.TestCase):
             data = files[0].read_bytes()
             self.assertEqual(data[:4], b"RIFF")
             self.assertGreater(len(data), 44)
+
+
+class LibraryTests(unittest.TestCase):
+    def test_library_assigns_unique_numbers_ids_and_books(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = _catalog([_song(1, "Первый")])
+            second = _catalog([_song(1, "Второй")])
+            second["collection"] = {
+                "id": 2,
+                "title": "Второй сборник",
+                "prefix": "SB",
+                "description": "",
+            }
+            (root / "a.json").write_text(json.dumps(first, ensure_ascii=False), encoding="utf-8")
+            (root / "b.json").write_text(json.dumps(second, ensure_ascii=False), encoding="utf-8")
+            manifest = {
+                "schema": 1,
+                "books": [
+                    {"id": 1, "title": "Первый", "prefix": "PV", "catalog": "a.json", "number_base": 10},
+                    {"id": 2, "title": "Второй", "prefix": "SB", "catalog": "b.json", "number_base": 1000},
+                ],
+            }
+            manifest_path = root / "library.json"
+            manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+            library = load_library(manifest_path)
+
+            self.assertEqual([book.id for book in library.books], [1, 2])
+            self.assertEqual([song.number for song in library.songs], [11, 1001])
+            self.assertEqual([song.idx for song in library.songs], ["PV-001", "SB-001"])
+            self.assertEqual([song.book_id for song in library.songs], [1, 2])
+
+            db_path = build_seed(library.as_catalog(), root / "seed", books=library.books)
+            self.assertEqual(db_stats(db_path)["books"], 2)
+
+            conn = sqlite3.connect(db_path)
+            try:
+                rows = conn.execute(
+                    "SELECT b.title, s.idx, s.book_id FROM song s "
+                    "JOIN book b ON b.id = s.book_id ORDER BY s.number"
+                ).fetchall()
+                self.assertEqual(rows, [("Первый", "PV-001", 1), ("Второй", "SB-001", 2)])
+            finally:
+                conn.close()
 
 
 if __name__ == "__main__":

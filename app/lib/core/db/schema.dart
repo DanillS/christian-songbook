@@ -12,9 +12,20 @@ const List<String> kContentSchema = [
   )
   ''',
   '''
+  CREATE TABLE IF NOT EXISTS book (
+    id          INTEGER PRIMARY KEY,
+    title       TEXT    NOT NULL,
+    prefix      TEXT    NOT NULL UNIQUE,
+    language    TEXT    NOT NULL DEFAULT 'ru',
+    description TEXT,
+    sort_order  INTEGER NOT NULL DEFAULT 0
+  )
+  ''',
+  '''
   CREATE TABLE IF NOT EXISTS song (
     id         INTEGER PRIMARY KEY,
     idx        TEXT     NOT NULL UNIQUE,
+    book_id    INTEGER  REFERENCES book(id) ON DELETE CASCADE,
     number     INTEGER  NOT NULL,
     title      TEXT     NOT NULL,
     title_norm TEXT     NOT NULL,

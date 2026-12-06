@@ -15,9 +15,9 @@ jobs:
           python-version: "3.12"
       - name: Install semantic deps
         run: pip install numpy onnxruntime
-      - name: Validate catalog
+      - name: Validate library
         working-directory: content_cli
-        run: PYTHONPATH=src python -m songbook_cli.cli validate --catalog ../content/msc/catalog.json
+        run: PYTHONPATH=src python -m songbook_cli.cli validate --library ../content/library.json
       - name: Content unit tests
         working-directory: content_cli
         run: PYTHONPATH=src python -m unittest discover -s tests -v
@@ -25,7 +25,7 @@ jobs:
         working-directory: content_cli
         run: >
           PYTHONPATH=src python -m songbook_cli.cli build
-          --catalog ../content/msc/catalog.json
+          --library ../content/library.json
           --out ../app/assets/seed
           --audio-out ../app/assets/audio
           --model ../app/assets/models/rubert-tiny2-int8.onnx
@@ -48,7 +48,7 @@ jobs:
         working-directory: content_cli
         run: >
           PYTHONPATH=src python -m songbook_cli.cli build
-          --catalog ../content/msc/catalog.json
+          --library ../content/library.json
           --out ../app/assets/seed
           --audio-out ../app/assets/audio
           --model ../app/assets/models/rubert-tiny2-int8.onnx

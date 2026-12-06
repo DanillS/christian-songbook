@@ -1,15 +1,15 @@
 {
   "id": "texts-ru-msc",
   "kind": "texts+sheets",
-  "version": "96e54ef73b21",
-  "schema": 1,
-  "created_at": "2026-12-04T10:33:37Z",
-  "bytes": 55029030,
+  "version": "f100767f9f2c",
+  "schema": 2,
+  "created_at": "2026-12-06T06:44:58Z",
+  "bytes": 91061542,
   "files": [
     {
       "path": "assets/seed/songs.sqlite",
-      "sha256": "96e54ef73b21e50af5cb58df4fde4f492c2c85179e8fcf152fb1b5987e979f0f",
-      "bytes": 7081984
+      "sha256": "f100767f9f2c34843d7da3bc34f6601a1bf9cad055403a58b8d7030bf1ca1616",
+      "bytes": 43114496
     },
     {
       "path": "assets/sheets/PV-001.pdf",

@@ -10,20 +10,37 @@ from pathlib import Path
 
 from .build import build_seed, db_stats
 from .catalog import CatalogError, load_catalog
+from .library import load_library
 from .pack import build_manifest, write_manifest
 
 
+def _load_input(args: argparse.Namespace):
+    """Returns ``(catalog, books)`` for a single catalog or a full library."""
+    if getattr(args, "library", None):
+        library = load_library(Path(args.library))
+        return library.as_catalog(), library.books
+    if getattr(args, "catalog", None):
+        return load_catalog(Path(args.catalog)), None
+    raise CatalogError("either --catalog or --library is required")
+
+
 def _cmd_validate(args: argparse.Namespace) -> int:
-    catalog = load_catalog(Path(args.catalog))
-    print(
-        f"OK: {len(catalog.songs)} songs, collection '{catalog.title}' "
-        f"({catalog.prefix}-{catalog.collection_id:03d})"
-    )
+    catalog, books = _load_input(args)
+    if books:
+        print(
+            f"OK: {len(catalog.songs)} songs in {len(books)} books: "
+            + ", ".join(f"{book.title} ({book.prefix})" for book in books)
+        )
+    else:
+        print(
+            f"OK: {len(catalog.songs)} songs, collection '{catalog.title}' "
+            f"({catalog.prefix}-{catalog.collection_id:03d})"
+        )
     return 0
 
 
 def _cmd_build(args: argparse.Namespace) -> int:
-    catalog = load_catalog(Path(args.catalog))
+    catalog, books = _load_input(args)
     out_dir = Path(args.out)
 
     model_path = Path(args.model) if args.model else None
@@ -82,6 +99,7 @@ def _cmd_build(args: argparse.Namespace) -> int:
         model_path=model_path,
         vocab_path=vocab_path,
         embedding_length=args.embedding_length,
+        books=books,
     )
 
     manifest = build_manifest(
@@ -139,12 +157,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="songbook", description="Christian songbook content pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_validate = sub.add_parser("validate", help="validate the JSON catalog")
-    p_validate.add_argument("--catalog", required=True)
+    p_validate = sub.add_parser("validate", help="validate the JSON catalog or library")
+    p_validate.add_argument("--catalog", default=None)
+    p_validate.add_argument("--library", default=None)
     p_validate.set_defaults(func=_cmd_validate)
 
     p_build = sub.add_parser("build", help="build the seed SQLite database and pack manifest")
-    p_build.add_argument("--catalog", required=True)
+    p_build.add_argument("--catalog", default=None)
+    p_build.add_argument("--library", default=None)
     p_build.add_argument("--out", required=True)
     p_build.add_argument("--pack-id", default="texts-ru-msc")
     p_build.add_argument("--version", default=None)

@@ -131,7 +131,8 @@ class SheetExporter {
           ),
           pw.SizedBox(height: 20),
           pw.Text(
-            'Сборник · офлайн-версия · ${DateTime.now().toIso8601String().substring(0, 10)}',
+            '${song.summary.bookTitle ?? 'Сборник'} · офлайн-версия · '
+            '${DateTime.now().toIso8601String().substring(0, 10)}',
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
           ),
         ],

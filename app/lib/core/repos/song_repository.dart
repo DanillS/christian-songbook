@@ -54,6 +54,8 @@ class SongRepository {
 
   static const String _summaryColumns = '''
     s.number, s.idx, s.title, s.song_key, s.tempo, s.chords,
+    s.book_id AS book_id,
+    (SELECT b.title FROM book b WHERE b.id = s.book_id) AS book_title,
     (SELECT GROUP_CONCAT(t.title, '|')
        FROM song_tag st JOIN tag t ON t.id = st.tag_id
       WHERE st.song_id = s.number) AS tags,
@@ -70,32 +72,45 @@ class SongRepository {
           tempo: row['tempo'] as int,
           tags: (row['tags'] as String?)?.split('|') ?? const [],
           isFavorite: (row['fav'] as int? ?? 0) == 1,
+          bookId: row['book_id'] as int?,
+          bookTitle: row['book_title'] as String?,
         ),
       )
       .toList();
 
-  Future<List<SongSummary>> all() async {
+  Future<List<BookSummary>> books() async {
+    final rows = _db.select('''
+      SELECT b.id, b.title, b.prefix, b.language,
+             (SELECT COUNT(*) FROM song s WHERE s.book_id = b.id) AS cnt
+      FROM book b
+      ORDER BY b.sort_order, b.id
+    ''');
+    return rows
+        .map(
+          (row) => BookSummary(
+            id: row['id'] as int,
+            title: row['title'] as String,
+            prefix: row['prefix'] as String,
+            language: (row['language'] as String?) ?? 'ru',
+            songCount: row['cnt'] as int,
+          ),
+        )
+        .toList();
+  }
+
+  Future<List<SongSummary>> all({int? bookId}) async {
     final rows = _db.select('''
       SELECT $_summaryColumns
       FROM song s
+      WHERE (? IS NULL OR s.book_id = ?)
       ORDER BY s.number
-    ''');
+    ''', [bookId, bookId]);
     return _mapSummaries(rows);
   }
 
   Future<SongSummary?> summary(int number) async {
     final rows = _db.select('''
       SELECT $_summaryColumns FROM song s WHERE s.number = ?
-    ''', [number]);
-    return rows.isEmpty ? null : _mapSummaries(rows).first;
-  }
-
-  /// Finds a song by its printed collection number (PV-693 -> 693).
-  Future<SongSummary?> summaryByCollectionNumber(int number) async {
-    final rows = _db.select('''
-      SELECT $_summaryColumns FROM song s
-      WHERE CAST(substr(s.idx, instr(s.idx, '-') + 1) AS INTEGER) = ?
-      LIMIT 1
     ''', [number]);
     return rows.isEmpty ? null : _mapSummaries(rows).first;
   }
@@ -133,9 +148,26 @@ class SongRepository {
     );
   }
 
-  Future<List<String>> tags() async {
-    final rows = _db.select('SELECT title FROM tag ORDER BY title');
+  Future<List<String>> tags({int? bookId}) async {
+    final rows = _db.select('''
+      SELECT DISTINCT t.title
+      FROM tag t
+      JOIN song_tag st ON st.tag_id = t.id
+      JOIN song s ON s.number = st.song_id
+      WHERE (? IS NULL OR s.book_id = ?)
+      ORDER BY t.title
+    ''', [bookId, bookId]);
     return rows.map((row) => row['title'] as String).toList();
+  }
+
+  Future<List<SongSummary>> _summariesByLabelNumber(int number) async {
+    final rows = _db.select('''
+      SELECT $_summaryColumns
+      FROM song s
+      WHERE CAST(substr(s.idx, instr(s.idx, '-') + 1) AS INTEGER) = ?
+      ORDER BY s.number
+    ''', [number]);
+    return _mapSummaries(rows);
   }
 
   Future<List<SongSummary>> byTag(String tag) async {
@@ -155,19 +187,23 @@ class SongRepository {
     final watch = Stopwatch()..start();
 
     // Search by song number is the fastest path and must not depend on terms.
+    // A printed number can repeat across hymn books, so return every match.
     final numberQuery = int.tryParse(query.trim());
     if (numberQuery != null) {
-      final byNumber = await summary(numberQuery);
-      final byCollection = await summaryByCollectionNumber(numberQuery);
-      // The printed collection number wins: PV-693 and internal id 693 are
-      // different songs, so match the label first and fall back to the id.
-      final byLabel = byNumber != null && byNumber.labelNumber == '$numberQuery'
-          ? byNumber
-          : null;
-      final match = byLabel ?? byCollection ?? byNumber;
-      if (match != null) {
+      final byLabel = await _summariesByLabelNumber(numberQuery);
+      if (byLabel.isNotEmpty) {
         return SearchOutcome(
-          items: [match.copyWith(score: 1)],
+          items: byLabel.map((song) => song.copyWith(score: 1)).toList(),
+          terms: ['№$numberQuery'],
+          semantic: semantic,
+          elapsedMicros: watch.elapsedMicroseconds,
+        );
+      }
+      // Fall back to the internal id for deep links and older databases.
+      final byNumber = await summary(numberQuery);
+      if (byNumber != null) {
+        return SearchOutcome(
+          items: [byNumber.copyWith(score: 1)],
           terms: ['№$numberQuery'],
           semantic: semantic,
           elapsedMicros: watch.elapsedMicroseconds,
@@ -362,6 +398,7 @@ class SongRepository {
     int count(String table) =>
         _db.select('SELECT COUNT(*) AS c FROM $table').first['c'] as int;
     return {
+      'books': count('book'),
       'songs': count('song'),
       'stanzas': count('stanza'),
       'tags': count('tag'),

@@ -10,9 +10,10 @@ from collections import Counter
 from pathlib import Path
 
 from .catalog import Catalog
+from .library import Book
 from .text import normalize, tokenize
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 FIXED_TS = 1_700_000_000  # deterministic builds
 
 SCHEMA_SQL = """
@@ -23,9 +24,19 @@ CREATE TABLE IF NOT EXISTS meta (
   value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS book (
+  id          INTEGER PRIMARY KEY,
+  title       TEXT    NOT NULL,
+  prefix      TEXT    NOT NULL UNIQUE,
+  language    TEXT    NOT NULL DEFAULT 'ru',
+  description TEXT,
+  sort_order  INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS song (
   id         INTEGER PRIMARY KEY,
   idx        TEXT     NOT NULL UNIQUE,
+  book_id    INTEGER REFERENCES book(id) ON DELETE CASCADE,
   number     INTEGER  NOT NULL,
   title      TEXT     NOT NULL,
   title_norm TEXT     NOT NULL,
@@ -219,6 +230,7 @@ def build_seed(
     model_path: Path | None = None,
     vocab_path: Path | None = None,
     embedding_length: int = 160,
+    books: list[Book] | None = None,
 ) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     db_path = out_dir / db_name
@@ -231,27 +243,43 @@ def build_seed(
 
         conn.execute(
             "INSERT INTO meta(key, value) VALUES ('schema', ?), ('collection_id', ?),"
-            " ('collection_title', ?), ('prefix', ?), ('built_at', ?)",
+            " ('collection_title', ?), ('prefix', ?), ('book_count', ?), ('built_at', ?)",
             (
                 str(SCHEMA_VERSION),
                 str(catalog.collection_id),
                 catalog.title,
                 catalog.prefix,
+                str(len(books or [])),
                 str(FIXED_TS),
             ),
         )
+
+        for book in books or []:
+            conn.execute(
+                "INSERT INTO book(id, title, prefix, language, description, sort_order)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    book.id,
+                    book.title,
+                    book.prefix,
+                    book.language,
+                    book.description,
+                    book.sort_order,
+                ),
+            )
 
         tag_ids: dict[str, int] = {}
         for song in catalog.songs:
             idx = song.idx or f"{catalog.prefix}-{song.number:03d}"
             audio = song.audio or (audio_names or {}).get(song.number)
             conn.execute(
-                "INSERT INTO song(id, idx, number, title, title_norm, song_key, tempo, meter,"
-                " chords, audio, sheet, credit, language, created_at, updated_at, revision)"
-                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ru', ?, ?, 1)",
+                "INSERT INTO song(id, idx, book_id, number, title, title_norm, song_key, tempo,"
+                " meter, chords, audio, sheet, credit, language, created_at, updated_at, revision)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)",
                 (
                     song.number,
                     idx,
+                    song.book_id,
                     song.number,
                     song.title,
                     normalize(song.title),
@@ -262,6 +290,7 @@ def build_seed(
                     audio,
                     song.sheet,
                     song.credit,
+                    song.language,
                     FIXED_TS,
                     FIXED_TS,
                 ),
@@ -325,6 +354,7 @@ def db_stats(db_path: Path) -> dict[str, int]:
     conn = sqlite3.connect(db_path)
     try:
         return {
+            "books": conn.execute("SELECT COUNT(*) FROM book").fetchone()[0],
             "songs": conn.execute("SELECT COUNT(*) FROM song").fetchone()[0],
             "stanzas": conn.execute("SELECT COUNT(*) FROM stanza").fetchone()[0],
             "tags": conn.execute("SELECT COUNT(*) FROM tag").fetchone()[0],

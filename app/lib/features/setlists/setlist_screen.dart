@@ -16,7 +16,8 @@ class SetlistScreen extends ConsumerWidget {
       List<SetlistItem> items) async {
     final buffer = StringBuffer('$title\n\n');
     for (final item in items) {
-      buffer.writeln('${item.position}. ${item.title} — ${item.key}');
+      final book = item.bookTitle == null ? '' : ' [${item.bookTitle}]';
+      buffer.writeln('${item.position}. ${item.title}$book — ${item.key}');
     }
     await Clipboard.setData(ClipboardData(text: buffer.toString()));
     if (context.mounted) {
@@ -31,9 +32,9 @@ class SetlistScreen extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Удалить сборник?'),
+        title: const Text('Удалить подборку?'),
         content: Text(
-            '«$title» будет удалён с устройства. Песни останутся в каталоге.'),
+            '«$title» будет удалена с устройства. Песни останутся в каталоге.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -63,7 +64,7 @@ class SetlistScreen extends ConsumerWidget {
             .where((setlist) => setlist.id == collectionId)
             .map((setlist) => setlist.title)
             .firstOrNull ??
-        'Сборник';
+        'Подборка';
 
     return Scaffold(
       appBar: AppBar(
@@ -80,7 +81,7 @@ class SetlistScreen extends ConsumerWidget {
             orElse: () => const SizedBox.shrink(),
           ),
           IconButton(
-            tooltip: 'Удалить сборник',
+            tooltip: 'Удалить подборку',
             onPressed: () => _delete(context, ref, title),
             icon: const Icon(Icons.delete_outline),
           ),
@@ -90,15 +91,15 @@ class SetlistScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Ошибка чтения сборника',
+          title: 'Ошибка чтения подборки',
           subtitle: '$error',
         ),
         data: (items) {
           if (items.isEmpty) {
             return const EmptyState(
               icon: Icons.playlist_add,
-              title: 'В сборнике пусто',
-              subtitle: 'Откройте песню и нажмите «Добавить в сборник».',
+              title: 'В подборке пусто',
+              subtitle: 'Откройте песню и нажмите «Добавить в подборку».',
             );
           }
 
@@ -133,7 +134,11 @@ class SetlistScreen extends ConsumerWidget {
                     ),
                   ),
                   title: Text(item.title),
-                  subtitle: Text(item.key),
+                  subtitle: Text(
+                    item.bookTitle == null
+                        ? item.key
+                        : '${item.bookTitle} · ${item.key}',
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/song/${item.songNumber}'),
                 ),

@@ -13,7 +13,7 @@ class SetlistsScreen extends ConsumerWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новый сборник'),
+        title: const Text('Новая подборка'),
         content: TextField(
           controller: controller,
           autofocus: true,
@@ -40,25 +40,25 @@ class SetlistsScreen extends ConsumerWidget {
     final setlistsAsync = ref.watch(setlistsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Мои сборники')),
+      appBar: AppBar(title: const Text('Мои подборки')),
       body: setlistsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Ошибка чтения сборников',
+          title: 'Ошибка чтения подборок',
           subtitle: '$error',
         ),
         data: (setlists) {
           if (setlists.isEmpty) {
             return EmptyState(
               icon: Icons.queue_music,
-              title: 'Сборников пока нет',
+              title: 'Подборок пока нет',
               subtitle:
-                  'Соберите порядок песен для служения: добавляйте песни из карточки песни или создайте сборник здесь.',
+                  'Соберите порядок песен для служения: добавляйте песни из карточки песни или создайте подборку здесь.',
               action: FilledButton.icon(
                 onPressed: () => _create(context, ref),
                 icon: const Icon(Icons.add),
-                label: const Text('Создать сборник'),
+                label: const Text('Создать подборку'),
               ),
             );
           }
