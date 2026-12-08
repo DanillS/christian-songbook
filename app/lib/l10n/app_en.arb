@@ -1,0 +1,486 @@
+{
+  "@@locale": "en",
+  "appTitle": "Christian Songbooks",
+  "navBooks": "Books",
+  "navSearch": "Search",
+  "navFavorites": "Favorites",
+  "navSetlists": "Setlists",
+  "navMore": "More",
+  "fabSuggest": "Find",
+  "settingsTooltip": "Settings",
+  "cancel": "Cancel",
+  "create": "Create",
+  "delete": "Delete",
+  "retry": "Retry",
+  "save": "Save",
+  "close": "Close",
+  "all": "All",
+  "system": "System",
+  "booksTitle": "Songbooks",
+  "searchHint": "Title, line, number or meaning…",
+  "booksOpenError": "Could not open the songbooks",
+  "booksEmptyTitle": "No songbooks found",
+  "booksEmptySubtitle": "Update or reinstall the app.",
+  "booksIntro": "Choose a songbook — lyrics are available offline.",
+  "songsCount": "{count, plural, =0{No songs} =1{1 song} other{{count} songs}}",
+  "@songsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageRu": "Russian",
+  "languageUk": "Ukrainian",
+  "languageRo": "Romanian",
+  "languageOs": "Ossetian",
+  "recentlyOpened": "Recently opened",
+  "recentEmpty": "Songs you open will appear here.",
+  "recentTitle": "Recently opened",
+  "clearRecent": "Clear history",
+  "clearRecentBody": "Remove the list of recently opened songs?",
+  "clearRecentDone": "History cleared",
+  "clearRecentEmpty": "History is already empty",
+  "collectionFallback": "Songbook",
+  "bookSubtitle": "{prefix} · {count, plural, =1{1 song} other{{count} songs}}",
+  "@bookSubtitle": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryOpenError": "Could not open the songbook",
+  "libraryEmptyTitle": "No songs found",
+  "libraryEmptySubtitle": "Clear the topic filter or add songs to the catalogue.",
+  "searchTitle": "Search",
+  "searchSemanticHint": "What is the song about? For example: hope in a difficult hour",
+  "searchByMeaning": "By meaning",
+  "searchStats": "{count} · {ms} ms",
+  "@searchStats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "searchEngineOnnx": "Semantic search (rubert-tiny2)",
+  "searchEngineTfidf": "Hybrid: words + TF-IDF",
+  "searchEngineLexical": "Word search",
+  "searchFailed": "Search failed",
+  "searchEmptyTitle": "Search by words or meaning",
+  "searchEmptySubtitle": "“forgiveness”, “Easter”, “peace in my heart”, hope, grace, 希望, or a song number.\nSearch works fully offline.",
+  "searchNoResults": "Nothing found",
+  "searchNoResultsSubtitle": "Try different words or turn off semantic search.",
+  "favoritesTitle": "Favorites",
+  "favoritesReadError": "Could not read favorites",
+  "favoritesEmptyTitle": "Nothing here yet",
+  "favoritesEmptySubtitle": "Mark songs with a star — they will appear here and stay available offline.",
+  "openBooks": "Open songbooks",
+  "setlistsTitle": "My setlists",
+  "setlistsReadError": "Could not read setlists",
+  "setlistsEmptyTitle": "No setlists yet",
+  "setlistsEmptySubtitle": "Build a song order for a service: add songs from a song page or create a setlist here.",
+  "createSetlist": "Create setlist",
+  "newSetlist": "New setlist",
+  "setlistNameHint": "For example: Easter service",
+  "setlistNameHintShort": "For example: Sunday service",
+  "copySetlist": "Copy list",
+  "setlistCopied": "List copied to the clipboard",
+  "deleteSetlistTitle": "Delete this setlist?",
+  "deleteSetlistBody": "“{title}” will be removed from the device. The songs stay in the catalogue.",
+  "@deleteSetlistBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "setlistReadError": "Could not read the setlist",
+  "setlistEmptyTitle": "This setlist is empty",
+  "setlistEmptySubtitle": "Open a song and tap “Add to setlist”.",
+  "setlistFallback": "Setlist",
+  "setlistAddTitle": "Add “{title}”",
+  "@setlistAddTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyInSetlist": "This song is already in the setlist",
+  "addToSetlist": "Add to setlist",
+  "setlistSongs": "{count, plural, =0{No songs} =1{1 song} other{{count} songs}}",
+  "@setlistSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreTitle": "More",
+  "appearance": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "languageSection": "Language",
+  "languageSystem": "Use system setting",
+  "languageRussian": "Русский",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "languageHint": "Interface, songbook titles and search. Lyrics stay in their original language.",
+  "serverSection": "Server",
+  "serverDescription": "The app works offline. The server is only needed to sync favorites and setlists and to send submissions to an editor.",
+  "apiAddress": "API address",
+  "connectedAs": "Connected · {id}",
+  "@connectedAs": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "notConnected": "Not connected",
+  "lastSync": "sync: {value}",
+  "@lastSync": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "connect": "Connect",
+  "sync": "Sync",
+  "serverConnected": "Server connected.",
+  "syncDone": "Done.",
+  "serverUrlRequired": "Enter the server address",
+  "serverUrlFirst": "Enter the server address first",
+  "connectFailed": "Could not connect: {error}",
+  "@connectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncFailed": "Sync error: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mySubmissions": "My submissions",
+  "noActiveSubmissions": "No active submissions",
+  "queuedSubmissions": "Queued: {count}",
+  "@queuedSubmissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "localQueue": "Local queue",
+  "proposeSong": "Suggest a song",
+  "proposeSubtitle": "Lyrics or a translation — an editor will review it",
+  "contentSection": "Content",
+  "statBooks": "Songbooks",
+  "statSongs": "Songs",
+  "statStanzas": "Stanzas",
+  "statTags": "Topics",
+  "statFavorites": "Favorites",
+  "aboutTitle": "About",
+  "aboutBody": "The app works without the internet: lyrics, search, favorites and setlists are stored on the device. Semantic search runs locally (ONNX rubert-tiny2, with a TF-IDF fallback) and sends no data to the network.",
+  "versionLabel": "Version",
+  "schemaLabel": "Data schema",
+  "formatLabel": "Format",
+  "formatValue": "content packs + local DB",
+  "updatesSection": "Updates",
+  "checkUpdates": "Check for updates",
+  "checkingUpdates": "Checking…",
+  "upToDate": "You have the latest version",
+  "updateAvailable": "Version {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableBody": "Version {version} may include new songs, sheet music and fixes.",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "openRelease": "Open the release page",
+  "updateCheckFailed": "Could not check for updates: {error}",
+  "@updateCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBanner": "Update {version} is available",
+  "@updateBanner": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "Later",
+  "view": "View",
+  "notesSection": "Sheet music",
+  "notesBundled": "Bundled sheet music: {count} songs",
+  "@notesBundled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesPacksHint": "Sheet music can be downloaded as separate packs to keep the app small.",
+  "notesForBook": "Sheet music for “{book}”",
+  "@notesForBook": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadNotes": "Download songbook sheet music",
+  "notesUnavailable": "Sheet music is not published yet",
+  "notesUnavailableBody": "The editors have not prepared a sheet-music pack for this songbook yet. Lyrics and search work offline.",
+  "notesDownloading": "Downloading sheet music…",
+  "notesReady": "Sheet music available: {count}",
+  "@notesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDownloadError": "Could not download sheet music: {error}",
+  "@notesDownloadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesManage": "Manage sheet music",
+  "songOpenError": "Could not open the song",
+  "songNotFound": "Song not found",
+  "songNotFoundSubtitle": "The catalogue may have been updated. Go back to the list.",
+  "favoriteTooltip": "Favorite",
+  "hideChords": "Hide chords",
+  "showChords": "Show chords",
+  "openSheet": "Open sheet music",
+  "stageMode": "Stage mode",
+  "exitStageMode": "Exit stage mode",
+  "sharePdf": "Share PDF",
+  "shareText": "Share lyrics",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "biggerText": "Larger text",
+  "smallerText": "Smaller text",
+  "resetSize": "Reset text size",
+  "keyPicker": "Key: {key}",
+  "@keyPicker": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "tempoBpm": "{tempo} bpm",
+  "@tempoBpm": {
+    "placeholders": {
+      "tempo": {
+        "type": "int"
+      }
+    }
+  },
+  "revertKey": "back to {key}",
+  "@revertKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "notesChip": "Sheet music",
+  "refrain": "CHORUS",
+  "notesSheetTitle": "Sheet music · {title}",
+  "@notesSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetOpenError": "Could not open the sheet music",
+  "pdfError": "Could not build the PDF: {error}",
+  "@pdfError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareError": "Could not share: {error}",
+  "@shareError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "songNotes": "Song notes",
+  "songNotesHint": "For example: sing the second verse softly, guitar intro…",
+  "songNotesSaved": "Note saved",
+  "performed": "Mark as performed",
+  "performanceSaved": "Performance recorded",
+  "performanceHistory": "Performance history",
+  "noPerformances": "No performances recorded yet.",
+  "performanceEntry": "{date} · {key} · {tempo} bpm",
+  "@performanceEntry": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      },
+      "tempo": {
+        "type": "int"
+      }
+    }
+  },
+  "keyOverride": "Custom key",
+  "tempoOverride": "Custom tempo",
+  "resetOverrides": "Reset song settings",
+  "autoscroll": "Autoscroll",
+  "autoscrollStart": "Start autoscroll",
+  "autoscrollStop": "Stop autoscroll",
+  "autoscrollSpeed": "Autoscroll speed",
+  "stageKeepAwake": "Keep the screen on",
+  "stageFullscreen": "Full screen",
+  "publishSetlist": "Share setlist",
+  "setlistShared": "Setlist opened in the share menu",
+  "audioUnavailable": "Audio unavailable: {error}",
+  "@audioUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listen": "Listen",
+  "pause": "Pause",
+  "audioSpeed": "Speed",
+  "submissionsTitle": "My submissions",
+  "syncTooltip": "Sync",
+  "propose": "Suggest",
+  "serverNotConnectedBanner": "The server is not connected: submissions are stored on the device and will be sent after you connect in “More”.",
+  "configure": "Set up",
+  "submissionsReadError": "Could not read submissions",
+  "noSubmissionsTitle": "No submissions yet",
+  "noSubmissionsSubtitle": "Suggest a song or a translation — an editor will review and publish it in the catalogue.",
+  "proposeSongCta": "Suggest a song",
+  "submissionSyncFailed": "Could not sync: {error}",
+  "@submissionSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncing": "Syncing…",
+  "typeSongText": "Song lyrics",
+  "typeTranslation": "Translation",
+  "typeSheet": "Sheet music",
+  "typeAudio": "Audio",
+  "statusApproved": "Published",
+  "statusRejected": "Rejected",
+  "statusChanges": "Changes requested",
+  "statusPending": "Under review",
+  "statusQueued": "Queued",
+  "editorComment": "Editor's comment: {comment}",
+  "@editorComment": {
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "newSubmission": "New submission",
+  "submissionAuthorizedHint": "The submission will be sent to an editor after you tap “Send”.",
+  "submissionOfflineHint": "The server is not connected: the submission is stored on the device and will be sent after you connect in “More”.",
+  "songTitleLabel": "Song title",
+  "songTitleHint": "For example: How Great Thou Art",
+  "songTitleRequired": "Enter a title",
+  "keyLabel": "Key",
+  "tagsLabel": "Topics",
+  "tagsHint": "praise, resurrection, prayer",
+  "tagsHelper": "Comma-separated — helps search",
+  "lyricsLabel": "Song lyrics",
+  "lyricsHint": "Separate verses with an empty line.",
+  "lyricsRequired": "Enter the song lyrics",
+  "publishingNote": "Only reviewed material is published. Credit the author and source if the lyrics are not yours.",
+  "saving": "Saving…",
+  "send": "Send",
+  "needStanza": "Add at least one verse.",
+  "submitted": "Submission sent for review.",
+  "savedOffline": "Submission saved. It will be sent on the next sync.",
+  "savedSyncFailed": "Submission saved, but sync failed: {error}",
+  "@savedSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Could not save the submission: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "notes": "Sheet music",
+  "settings": "Settings",
+  "syncNothing": "Everything is already synced.",
+  "syncResult": "Synced: {parts}.",
+  "syncFavoritesUp": "favorites ↑{count}",
+  "syncFavoritesDown": "favorites ↓{count}",
+  "syncSetlistsUp": "setlists ↑{count}",
+  "syncSetlistsDown": "setlists ↓{count}",
+  "syncSubmissionsUp": "submissions ↑{count}",
+  "serverNoToken": "The server did not return a token",
+  "authRequired": "Sign-in required",
+  "preferencesSaved": "Song settings saved",
+  "openNotes": "Open sheet music",
+  "notesCount": "Sheet music · {count}",
+  "stageSpeed": "Speed: {value}",
+  "performanceMark": "Log a performance",
+  "noteEditorTitle": "Personal note",
+  "noteEditorHint": "Lyrics, chords, comments…",
+  "shareSong": "Share lyrics",
+  "saveSongSettings": "Save key and tempo",
+  "chordsLabel": "Chords",
+  "offlineVersion": "offline edition"
+}

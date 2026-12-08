@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/book_titles.dart';
 import '../../core/models/song.dart';
 
 class SongTile extends StatelessWidget {
@@ -15,9 +16,18 @@ class SongTile extends StatelessWidget {
   final bool showScore;
   final bool showBook;
 
+  String? _bookTitle(String locale) {
+    final raw = song.bookTitle;
+    if (raw == null) return null;
+    final prefix = song.idx.split('-').first;
+    return localizedBookTitle(prefix, raw, locale);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final bookTitle = _bookTitle(locale);
     return ListTile(
       onTap: () => context.push('/song/${song.number}'),
       leading: Container(
@@ -44,8 +54,9 @@ class SongTile extends StatelessWidget {
       ),
       subtitle: Text(
         [
-          if (showBook && song.bookTitle != null) song.bookTitle!,
-          if (song.tags.isNotEmpty) song.tags.take(2).join(' · '),
+          if (showBook && bookTitle != null) bookTitle,
+          if (song.tags.isNotEmpty)
+            song.tags.take(2).map((tag) => localizedTag(tag, locale)).join(' · '),
           '${song.key} · ${song.tempo} bpm',
         ].join('  ·  '),
         maxLines: 1,

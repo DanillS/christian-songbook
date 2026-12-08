@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/sync_messages.dart';
 import '../../core/providers.dart';
 import '../../core/repos/submission_repository.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 
 class SubmissionsScreen extends ConsumerWidget {
@@ -15,25 +17,30 @@ class SubmissionsScreen extends ConsumerWidget {
     final syncState = ref.watch(syncControllerProvider);
     final session = ref.watch(serverSessionProvider);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     Future<void> runSync() async {
       await ref.read(syncControllerProvider.notifier).sync();
       if (!context.mounted) return;
       final outcome = ref.read(syncControllerProvider);
       final message = outcome.when(
-        data: (summary) => summary?.message ?? 'Готово.',
-        error: (error, _) => 'Не удалось синхронизировать: $error',
-        loading: () => 'Синхронизация…',
+        data: (summary) => summary == null
+            ? l10n.syncDone
+            : localizeSyncSummary(l10n, summary),
+        error: (error, _) =>
+            l10n.submissionSyncFailed(localizeApiError(l10n, error)),
+        loading: () => l10n.syncing,
       );
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Мои заявки'),
+        title: Text(l10n.submissionsTitle),
         actions: [
           IconButton(
-            tooltip: 'Синхронизировать',
+            tooltip: l10n.syncTooltip,
             onPressed: syncState.isLoading ? null : runSync,
             icon: syncState.isLoading
                 ? const SizedBox(
@@ -48,21 +55,18 @@ class SubmissionsScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/submissions/new'),
         icon: const Icon(Icons.add),
-        label: const Text('Предложить'),
+        label: Text(l10n.propose),
       ),
       body: Column(
         children: [
           if (!session.isAuthorized)
             MaterialBanner(
-              content: const Text(
-                'Сервер не подключён: заявки сохраняются на устройстве и отправятся '
-                'после подключения в разделе «Ещё».',
-              ),
+              content: Text(l10n.serverNotConnectedBanner),
               leading: const Icon(Icons.cloud_off),
               actions: [
                 TextButton(
                   onPressed: () => context.go('/settings'),
-                  child: const Text('Настроить'),
+                  child: Text(l10n.configure),
                 ),
               ],
             ),
@@ -71,20 +75,19 @@ class SubmissionsScreen extends ConsumerWidget {
               loading: () => const Center(child: CircularProgressIndicator()),
               error: (error, _) => EmptyState(
                 icon: Icons.error_outline,
-                title: 'Не удалось прочитать заявки',
+                title: l10n.submissionsReadError,
                 subtitle: '$error',
               ),
               data: (items) {
                 if (items.isEmpty) {
                   return EmptyState(
                     icon: Icons.outbox_outlined,
-                    title: 'Заявок пока нет',
-                    subtitle: 'Предложите песню или перевод — редактор проверит '
-                        'и опубликует материал в каталоге.',
+                    title: l10n.noSubmissionsTitle,
+                    subtitle: l10n.noSubmissionsSubtitle,
                     action: FilledButton.icon(
                       onPressed: () => context.push('/submissions/new'),
                       icon: const Icon(Icons.add),
-                      label: const Text('Предложить песню'),
+                      label: Text(l10n.proposeSongCta),
                     ),
                   );
                 }
@@ -116,35 +119,39 @@ class _SubmissionCard extends StatelessWidget {
   final SubmissionRecord item;
   final ThemeData theme;
 
-  static const Map<String, String> _typeLabels = {
-    'song_text': 'Текст песни',
-    'translation': 'Перевод',
-    'sheet': 'Ноты',
-    'audio': 'Аудио',
-  };
+  String _typeLabel(AppLocalizations l10n) {
+    return switch (item.type) {
+      'song_text' => l10n.typeSongText,
+      'translation' => l10n.typeTranslation,
+      'sheet' => l10n.typeSheet,
+      'audio' => l10n.typeAudio,
+      _ => item.type,
+    };
+  }
 
-  ({String label, Color color}) _status() {
+  ({String label, Color color}) _status(AppLocalizations l10n) {
     switch (item.status) {
       case 'approved':
-        return (label: 'Опубликовано', color: Colors.green);
+        return (label: l10n.statusApproved, color: Colors.green);
       case 'rejected':
-        return (label: 'Отклонено', color: theme.colorScheme.error);
+        return (label: l10n.statusRejected, color: theme.colorScheme.error);
       case 'changes_requested':
-        return (label: 'Нужны правки', color: Colors.orange);
+        return (label: l10n.statusChanges, color: Colors.orange);
       case 'pending':
-        return (label: 'На проверке', color: Colors.blue);
+        return (label: l10n.statusPending, color: Colors.blue);
       default:
-        return (label: 'В очереди', color: theme.colorScheme.outline);
+        return (label: l10n.statusQueued, color: theme.colorScheme.outline);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final status = _status();
+    final l10n = context.l10n;
+    final status = _status(l10n);
     final title = item.payload['title'];
     final date = DateTime.fromMillisecondsSinceEpoch(item.createdAt);
-    final formatted =
-        '${date.day.toString().padLeft(2, '0')}.${date.month.toString().padLeft(2, '0')}.${date.year}';
+    final formatted = '${date.day.toString().padLeft(2, '0')}.'
+        '${date.month.toString().padLeft(2, '0')}.${date.year}';
 
     return Card(
       child: Padding(
@@ -158,26 +165,28 @@ class _SubmissionCard extends StatelessWidget {
                   child: Text(
                     title is String && title.trim().isNotEmpty
                         ? title
-                        : _typeLabels[item.type] ?? item.type,
+                        : _typeLabel(l10n),
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: status.color.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     status.label,
-                    style: theme.textTheme.labelSmall?.copyWith(color: status.color),
+                    style: theme.textTheme.labelSmall
+                        ?.copyWith(color: status.color),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
             Text(
-              '${_typeLabels[item.type] ?? item.type} · $formatted',
+              '${_typeLabel(l10n)} · $formatted',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -192,7 +201,7 @@ class _SubmissionCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'Комментарий редактора: ${item.comment}',
+                  l10n.editorComment(item.comment!),
                   style: theme.textTheme.bodySmall,
                 ),
               ),

@@ -1,0 +1,542 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Сборники христиан",
+  "navBooks": "Сборники",
+  "navSearch": "Поиск",
+  "navFavorites": "Избранное",
+  "navSetlists": "Подборки",
+  "navMore": "Ещё",
+  "fabSuggest": "Подобрать",
+  "settingsTooltip": "Настройки",
+  "cancel": "Отмена",
+  "create": "Создать",
+  "delete": "Удалить",
+  "retry": "Повторить",
+  "save": "Сохранить",
+  "close": "Закрыть",
+  "all": "Все",
+  "system": "Система",
+  "booksTitle": "Сборники",
+  "searchHint": "Название, строка, номер или смысл…",
+  "booksOpenError": "Не удалось открыть сборники",
+  "booksEmptyTitle": "Сборники не найдены",
+  "booksEmptySubtitle": "Обновите приложение или переустановите его.",
+  "booksIntro": "Выберите сборник — тексты доступны офлайн.",
+  "songsCount": "{count, plural, =0{Нет песен} =1{1 песня} few{{count} песни} many{{count} песен} other{{count} песни}}",
+  "@songsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "languageRu": "Русский",
+  "languageUk": "Украинский",
+  "languageRo": "Румынский",
+  "languageOs": "Осетинский",
+  "recentlyOpened": "Недавно открытые",
+  "recentEmpty": "Песни, которые вы открывали, появятся здесь.",
+  "recentTitle": "Недавно открытые",
+  "clearRecent": "Очистить историю",
+  "clearRecentBody": "Удалить список недавно открытых песен?",
+  "clearRecentDone": "История очищена",
+  "clearRecentEmpty": "История уже пуста",
+  "collectionFallback": "Сборник",
+  "bookSubtitle": "{prefix} · {count, plural, =1{1 песня} few{{count} песни} many{{count} песен} other{{count} песни}}",
+  "@bookSubtitle": {
+    "placeholders": {
+      "prefix": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryOpenError": "Не удалось открыть сборник",
+  "libraryEmptyTitle": "Песен не найдено",
+  "libraryEmptySubtitle": "Снимите фильтр по теме или добавьте песни в каталог.",
+  "searchTitle": "Поиск",
+  "searchSemanticHint": "О чём песня? Например: надежда в трудный час",
+  "searchByMeaning": "По смыслу",
+  "searchStats": "{count} · {ms} мс",
+  "@searchStats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "ms": {
+        "type": "String"
+      }
+    }
+  },
+  "searchEngineOnnx": "Смысловой поиск (rubert-tiny2)",
+  "searchEngineTfidf": "Гибрид: слова + TF-IDF",
+  "searchEngineLexical": "Поиск по словам",
+  "searchFailed": "Поиск не удался",
+  "searchEmptyTitle": "Ищите словами или смыслом",
+  "searchEmptySubtitle": "«прощение», «пасха», «мир в сердце», hope, grace, 希望 или номер песни.\nПоиск работает полностью офлайн.",
+  "searchNoResults": "Ничего не найдено",
+  "searchNoResultsSubtitle": "Попробуйте другие слова или отключите поиск по смыслу.",
+  "favoritesTitle": "Избранное",
+  "favoritesReadError": "Ошибка чтения избранного",
+  "favoritesEmptyTitle": "Пока пусто",
+  "favoritesEmptySubtitle": "Отмечайте песни звёздочкой — они появятся здесь и будут доступны офлайн.",
+  "openBooks": "Открыть сборники",
+  "setlistsTitle": "Мои подборки",
+  "setlistsReadError": "Ошибка чтения подборок",
+  "setlistsEmptyTitle": "Подборок пока нет",
+  "setlistsEmptySubtitle": "Соберите порядок песен для служения: добавляйте песни из карточки песни или создайте подборку здесь.",
+  "createSetlist": "Создать подборку",
+  "newSetlist": "Новая подборка",
+  "setlistNameHint": "Например: Пасхальное служение",
+  "setlistNameHintShort": "Например: Воскресное служение",
+  "copySetlist": "Скопировать список",
+  "setlistCopied": "Список скопирован в буфер обмена",
+  "deleteSetlistTitle": "Удалить подборку?",
+  "deleteSetlistBody": "«{title}» будет удалена с устройства. Песни останутся в каталоге.",
+  "@deleteSetlistBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "setlistReadError": "Ошибка чтения подборки",
+  "setlistEmptyTitle": "В подборке пусто",
+  "setlistEmptySubtitle": "Откройте песню и нажмите «Добавить в подборку».",
+  "setlistFallback": "Подборка",
+  "setlistAddTitle": "Добавить «{title}»",
+  "@setlistAddTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyInSetlist": "Эта песня уже есть в подборке",
+  "addToSetlist": "Добавить в подборку",
+  "setlistSongs": "{count, plural, =0{Нет песен} =1{1 песня} few{{count} песни} many{{count} песен} other{{count} песни}}",
+  "@setlistSongs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moreTitle": "Ещё",
+  "appearance": "Оформление",
+  "themeSystem": "Система",
+  "themeLight": "Светлая",
+  "themeDark": "Тёмная",
+  "languageSection": "Язык",
+  "languageSystem": "Как в системе",
+  "languageRussian": "Русский",
+  "languageEnglish": "English",
+  "languageChinese": "中文",
+  "languageHint": "Интерфейс, названия сборников и поиск. Тексты песен остаются на языке оригинала.",
+  "serverSection": "Сервер",
+  "serverDescription": "Приложение работает офлайн. Сервер нужен только для синхронизации избранного и подборок и для отправки заявок редактору.",
+  "apiAddress": "Адрес API",
+  "connectedAs": "Подключено · {id}",
+  "@connectedAs": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "notConnected": "Не подключено",
+  "lastSync": "синк: {value}",
+  "@lastSync": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "connect": "Подключить",
+  "sync": "Синхронизировать",
+  "serverConnected": "Сервер подключён.",
+  "syncDone": "Готово.",
+  "serverUrlRequired": "Укажите адрес сервера",
+  "serverUrlFirst": "Сначала укажите адрес сервера",
+  "connectFailed": "Не удалось подключиться: {error}",
+  "@connectFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncFailed": "Ошибка синхронизации: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mySubmissions": "Мои заявки",
+  "noActiveSubmissions": "Нет активных заявок",
+  "queuedSubmissions": "В очереди: {count}",
+  "@queuedSubmissions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "localQueue": "Локальная очередь",
+  "proposeSong": "Предложить песню",
+  "proposeSubtitle": "Текст или перевод — редактор проверит",
+  "contentSection": "Контент",
+  "statBooks": "Сборников",
+  "statSongs": "Песен",
+  "statStanzas": "Куплетов",
+  "statTags": "Тем",
+  "statFavorites": "В избранном",
+  "aboutTitle": "О приложении",
+  "aboutBody": "Приложение работает без интернета: тексты, поиск, избранное и подборки хранятся на устройстве. Поиск по смыслу считается локально (ONNX rubert-tiny2, с откатом на TF-IDF), без отправки данных в сеть.",
+  "versionLabel": "Версия",
+  "schemaLabel": "Схема данных",
+  "formatLabel": "Формат",
+  "formatValue": "пакеты контента + локальная БД",
+  "updatesSection": "Обновления",
+  "checkUpdates": "Проверить обновления",
+  "checkingUpdates": "Проверяем…",
+  "upToDate": "У вас последняя версия",
+  "updateAvailable": "Доступна версия {version}",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableBody": "В новой версии {version} могут быть новые песни, ноты и исправления.",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "openRelease": "Открыть страницу релиза",
+  "updateCheckFailed": "Не удалось проверить обновления: {error}",
+  "@updateCheckFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBanner": "Доступно обновление {version}",
+  "@updateBanner": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "Позже",
+  "view": "Открыть",
+  "notesSection": "Ноты",
+  "notesBundled": "Встроенные ноты: {count} песен",
+  "@notesBundled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesPacksHint": "Ноты можно скачивать отдельными наборами, чтобы не увеличивать размер приложения.",
+  "notesForBook": "Ноты сборника «{book}»",
+  "@notesForBook": {
+    "placeholders": {
+      "book": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadNotes": "Скачать ноты сборника",
+  "notesUnavailable": "Ноты пока не опубликованы",
+  "notesUnavailableBody": "Для этого сборника редакция ещё не подготовила набор нот. Тексты и поиск работают офлайн.",
+  "notesDownloading": "Скачиваем ноты…",
+  "notesReady": "Ноты доступны: {count}",
+  "@notesReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesDownloadError": "Не удалось скачать ноты: {error}",
+  "@notesDownloadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "notesManage": "Управление нотами",
+  "songOpenError": "Не удалось открыть песню",
+  "songNotFound": "Песня не найдена",
+  "songNotFoundSubtitle": "Возможно, каталог обновился. Вернитесь к списку.",
+  "favoriteTooltip": "Избранное",
+  "hideChords": "Скрыть аккорды",
+  "showChords": "Показать аккорды",
+  "openSheet": "Открыть ноты",
+  "stageMode": "Режим сцены",
+  "exitStageMode": "Выйти из режима сцены",
+  "sharePdf": "Поделиться PDF",
+  "shareText": "Поделиться текстом",
+  "copyLink": "Скопировать ссылку",
+  "linkCopied": "Ссылка скопирована",
+  "biggerText": "Крупнее текст",
+  "smallerText": "Мельче текст",
+  "resetSize": "Сбросить размер",
+  "keyPicker": "Тональность: {key}",
+  "@keyPicker": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "tempoBpm": "{tempo} bpm",
+  "@tempoBpm": {
+    "placeholders": {
+      "tempo": {
+        "type": "int"
+      }
+    }
+  },
+  "revertKey": "вернуть {key}",
+  "@revertKey": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "notesChip": "Ноты",
+  "refrain": "ПРИПЕВ",
+  "notesSheetTitle": "Ноты · {title}",
+  "@notesSheetTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetOpenError": "Не удалось открыть ноты",
+  "pdfError": "Не удалось собрать PDF: {error}",
+  "@pdfError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "shareError": "Не удалось поделиться: {error}",
+  "@shareError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "songNotes": "Заметки к песне",
+  "songNotesHint": "Например: петь на 2-м куплете тише, вступление на гитаре…",
+  "songNotesSaved": "Заметка сохранена",
+  "performed": "Отметить исполнение",
+  "performanceSaved": "Исполнение записано",
+  "performanceHistory": "История исполнений",
+  "noPerformances": "Пока нет записей об исполнении.",
+  "performanceEntry": "{date} · {key} · {tempo} bpm",
+  "@performanceEntry": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "key": {
+        "type": "String"
+      },
+      "tempo": {
+        "type": "int"
+      }
+    }
+  },
+  "keyOverride": "Своя тональность",
+  "tempoOverride": "Свой темп",
+  "resetOverrides": "Сбросить настройки песни",
+  "autoscroll": "Автопрокрутка",
+  "autoscrollStart": "Включить автопрокрутку",
+  "autoscrollStop": "Остановить автопрокрутку",
+  "autoscrollSpeed": "Скорость прокрутки",
+  "stageKeepAwake": "Не гасить экран",
+  "stageFullscreen": "Полный экран",
+  "publishSetlist": "Поделиться подборкой",
+  "setlistShared": "Подборка отправлена в меню «Поделиться»",
+  "audioUnavailable": "Аудио недоступно: {error}",
+  "@audioUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listen": "Слушать",
+  "pause": "Пауза",
+  "audioSpeed": "Скорость",
+  "submissionsTitle": "Мои заявки",
+  "syncTooltip": "Синхронизировать",
+  "propose": "Предложить",
+  "serverNotConnectedBanner": "Сервер не подключён: заявки сохраняются на устройстве и отправятся после подключения в разделе «Ещё».",
+  "configure": "Настроить",
+  "submissionsReadError": "Не удалось прочитать заявки",
+  "noSubmissionsTitle": "Заявок пока нет",
+  "noSubmissionsSubtitle": "Предложите песню или перевод — редактор проверит и опубликует материал в каталоге.",
+  "proposeSongCta": "Предложить песню",
+  "submissionSyncFailed": "Не удалось синхронизировать: {error}",
+  "@submissionSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncing": "Синхронизация…",
+  "typeSongText": "Текст песни",
+  "typeTranslation": "Перевод",
+  "typeSheet": "Ноты",
+  "typeAudio": "Аудио",
+  "statusApproved": "Опубликовано",
+  "statusRejected": "Отклонено",
+  "statusChanges": "Нужны правки",
+  "statusPending": "На проверке",
+  "statusQueued": "В очереди",
+  "editorComment": "Комментарий редактора: {comment}",
+  "@editorComment": {
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "newSubmission": "Новая заявка",
+  "submissionAuthorizedHint": "Заявка уйдёт редактору после нажатия «Отправить».",
+  "submissionOfflineHint": "Сервер не подключён: заявка сохранится на устройстве и отправится после подключения в разделе «Ещё».",
+  "songTitleLabel": "Название песни",
+  "songTitleHint": "Например: Великий Бог",
+  "songTitleRequired": "Введите название",
+  "keyLabel": "Тональность",
+  "tagsLabel": "Темы",
+  "tagsHint": "хвала, воскресение, молитва",
+  "tagsHelper": "Через запятую — помогает поиску",
+  "lyricsLabel": "Текст песни",
+  "lyricsHint": "Куплеты отделяйте пустой строкой.",
+  "lyricsRequired": "Введите текст песни",
+  "publishingNote": "Публикуются только проверенные материалы. Указывайте автора и источник, если текст не ваш.",
+  "saving": "Сохраняем…",
+  "send": "Отправить",
+  "needStanza": "Добавьте хотя бы один куплет.",
+  "submitted": "Заявка отправлена на проверку.",
+  "savedOffline": "Заявка сохранена. Отправится при следующей синхронизации.",
+  "savedSyncFailed": "Заявка сохранена, но синхронизация не удалась: {error}",
+  "@savedSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Не удалось сохранить заявку: {error}",
+  "@saveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Обновить",
+  "notes": "Ноты",
+  "settings": "Настройки",
+  "syncNothing": "Всё уже синхронизировано.",
+  "syncResult": "Синхронизировано: {parts}.",
+  "syncFavoritesUp": "избранное ↑{count}",
+  "syncFavoritesDown": "избранное ↓{count}",
+  "syncSetlistsUp": "подборки ↑{count}",
+  "syncSetlistsDown": "подборки ↓{count}",
+  "syncSubmissionsUp": "заявки ↑{count}",
+  "serverNoToken": "Сервер не вернул токен",
+  "authRequired": "Требуется вход",
+  "@syncResult": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "@syncFavoritesUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@syncFavoritesDown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@syncSetlistsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@syncSetlistsDown": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@syncSubmissionsUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preferencesSaved": "Настройки песни сохранены",
+  "openNotes": "Открыть ноты",
+  "notesCount": "Ноты · {count}",
+  "stageSpeed": "Скорость: {value}",
+  "performanceMark": "Отметить исполнение",
+  "noteEditorTitle": "Личная заметка",
+  "noteEditorHint": "Слова, аккорды, комментарии…",
+  "shareSong": "Поделиться текстом",
+  "@notesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@stageSpeed": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "saveSongSettings": "Сохранить тональность и темп",
+  "chordsLabel": "Аккорды",
+  "offlineVersion": "офлайн-версия"
+}

@@ -128,6 +128,39 @@ const List<String> kUserSchema = [
   )
   ''',
   '''
+  CREATE TABLE IF NOT EXISTS recent_song (
+    song_id   INTEGER PRIMARY KEY,
+    opened_at INTEGER NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS song_override (
+    song_id       INTEGER PRIMARY KEY,
+    key_override  TEXT,
+    tempo_override INTEGER,
+    updated_at    INTEGER NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS performance (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    song_id       INTEGER NOT NULL,
+    performed_at  INTEGER NOT NULL,
+    song_key      TEXT NOT NULL,
+    tempo         INTEGER NOT NULL
+  )
+  ''',
+  '''
+  CREATE TABLE IF NOT EXISTS downloaded_note (
+    book_prefix TEXT NOT NULL,
+    idx         TEXT NOT NULL,
+    title       TEXT NOT NULL,
+    path        TEXT NOT NULL,
+    position    INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (book_prefix, idx, position)
+  )
+  ''',
+  '''
   CREATE TABLE IF NOT EXISTS submission (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
     type              TEXT NOT NULL,
@@ -143,4 +176,6 @@ const List<String> kUserSchema = [
   'CREATE INDEX IF NOT EXISTS stanza_song_idx ON stanza(song_id, position)',
   'CREATE UNIQUE INDEX IF NOT EXISTS collection_remote_idx ON collection(remote_id)',
   'CREATE INDEX IF NOT EXISTS submission_remote_idx ON submission(remote_id)',
+  'CREATE INDEX IF NOT EXISTS recent_song_time_idx ON recent_song(opened_at DESC)',
+  'CREATE INDEX IF NOT EXISTS performance_song_idx ON performance(song_id, performed_at DESC)',
 ];

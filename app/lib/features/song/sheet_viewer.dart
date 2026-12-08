@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -5,17 +6,22 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:printing/printing.dart';
 
-/// Shows a bundled score PDF with zoom, print and share actions.
+import '../../l10n/l10n.dart';
+
+/// Shows a score PDF with zoom, print and share actions.
 ///
-/// The PDF is shipped inside the APK, so the screen works fully offline.
+/// [asset] is used for the 800 sheets bundled in the APK; [filePath] points to
+/// a PDF extracted from an optional note pack.  Both work offline.
 class SheetViewerScreen extends StatefulWidget {
   const SheetViewerScreen({
     super.key,
-    required this.asset,
     required this.title,
-  });
+    this.asset,
+    this.filePath,
+  }) : assert(asset != null || filePath != null);
 
-  final String asset;
+  final String? asset;
+  final String? filePath;
   final String title;
 
   @override
@@ -27,8 +33,14 @@ class _SheetViewerScreenState extends State<SheetViewerScreen> {
   Uint8List? _bytes;
 
   Future<Uint8List> _load() async {
-    final data = await rootBundle.load(widget.asset);
-    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final Uint8List bytes;
+    if (widget.asset != null) {
+      final data = await rootBundle.load(widget.asset!);
+      bytes =
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    } else {
+      bytes = await File(widget.filePath!).readAsBytes();
+    }
     _bytes = bytes;
     return bytes;
   }
@@ -41,8 +53,9 @@ class _SheetViewerScreenState extends State<SheetViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text('Ноты · ${widget.title}')),
+      appBar: AppBar(title: Text('${l10n.notesChip} · ${widget.title}')),
       body: FutureBuilder<Uint8List>(
         future: _future,
         builder: (context, snapshot) {
@@ -55,11 +68,14 @@ class _SheetViewerScreenState extends State<SheetViewerScreen> {
                   children: [
                     const Icon(Icons.picture_as_pdf_outlined, size: 48),
                     const SizedBox(height: 12),
-                    const Text('Не удалось открыть ноты'),
+                    Text(l10n.sheetOpenError),
                     const SizedBox(height: 8),
                     Text('${snapshot.error}', textAlign: TextAlign.center),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _retry, child: const Text('Повторить')),
+                    FilledButton(
+                      onPressed: _retry,
+                      child: Text(l10n.retry),
+                    ),
                   ],
                 ),
               ),

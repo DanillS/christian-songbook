@@ -136,6 +136,39 @@ class SetlistItem {
   final String? bookTitle;
 }
 
+class PerformanceRecord {
+  const PerformanceRecord({
+    required this.id,
+    required this.performedAt,
+    required this.key,
+    required this.tempo,
+  });
+
+  final int id;
+  final DateTime performedAt;
+  final String key;
+  final int tempo;
+}
+
+class SongOverride {
+  const SongOverride({this.key, this.tempo});
+
+  final String? key;
+  final int? tempo;
+
+  bool get isEmpty => key == null && tempo == null;
+}
+
+class SheetNote {
+  const SheetNote({required this.title, this.asset, this.filePath});
+
+  final String title;
+  final String? asset;
+  final String? filePath;
+
+  bool get isAvailable => asset != null || filePath != null;
+}
+
 List<String> parseChords(String? raw) {
   if (raw == null || raw.trim().isEmpty) return const [];
   try {

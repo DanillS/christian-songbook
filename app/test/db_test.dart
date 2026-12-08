@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:songbook/core/db/app_database.dart';
 import 'package:songbook/core/repos/favorite_repository.dart';
+import 'package:songbook/core/repos/activity_repository.dart';
 import 'package:songbook/core/repos/setlist_repository.dart';
 import 'package:songbook/core/repos/song_repository.dart';
 import 'package:songbook/core/repos/submission_repository.dart';
@@ -167,5 +168,34 @@ void main() {
         (await submissions.list()).firstWhere((item) => item.id == id);
     expect(updated.status, 'changes_requested');
     expect(updated.comment, 'Поправьте припев');
+  });
+
+  test('activity keeps recent songs, notes, overrides and history', () async {
+    final activity = ActivityRepository(database);
+    await activity.clearRecent();
+    await activity.touchRecent(11);
+    await activity.touchRecent(15);
+    await activity.touchRecent(11);
+
+    final recent = await activity.recent();
+    expect(recent.map((song) => song.number), [11, 15]);
+
+    await activity.saveNote(11, '  петь тише  ');
+    expect(await activity.note(11), 'петь тише');
+    await activity.saveNote(11, '   ');
+    expect(await activity.note(11), isNull);
+
+    await activity.saveOverride(11, key: 'A', tempo: 72);
+    final override = await activity.override(11);
+    expect(override?.key, 'A');
+    expect(override?.tempo, 72);
+    await activity.saveOverride(11);
+    expect(await activity.override(11), isNull);
+
+    await activity.addPerformance(11, key: 'A', tempo: 72);
+    final history = await activity.performances(11);
+    expect(history, hasLength(1));
+    expect(history.first.key, 'A');
+    expect(history.first.tempo, 72);
   });
 }

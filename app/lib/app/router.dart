@@ -7,6 +7,8 @@ import '../features/library/library_screen.dart';
 import '../features/search/search_screen.dart';
 import '../features/setlists/setlist_screen.dart';
 import '../features/setlists/setlists_screen.dart';
+import '../features/settings/note_packs_screen.dart';
+import '../features/settings/recent_songs_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shell/home_shell.dart';
 import '../features/song/song_screen.dart';
@@ -99,6 +101,16 @@ GoRouter createRouter() {
         path: '/submissions/new',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => const SubmissionFormScreen(),
+      ),
+      GoRoute(
+        path: '/recent',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const RecentSongsScreen(),
+      ),
+      GoRoute(
+        path: '/notes',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => const NotePacksScreen(),
       ),
     ],
   );

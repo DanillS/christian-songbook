@@ -1,0 +1,77 @@
+{
+  "_comment": "Real sheet-music packs. PV ships inside the APK; other collections are optional downloads because a full score set is large.",
+  "schema": 1,
+  "base_url": "https://github.com/DanillS/christian-songbook/releases/download/v0.6.0",
+  "books": [
+    {
+      "prefix": "PV",
+      "bundled": true,
+      "songs": 800,
+      "files": 800,
+      "bytes": 0
+    },
+    {
+      "prefix": "PU",
+      "bundled": false,
+      "songs": 210,
+      "files": 501,
+      "bytes": 66615975,
+      "url": "notes-PU.zip",
+      "sha256": "452d42c4d6ae550b06297aee18cf1316e7a4013f665eb50f49cef730a3b675c7"
+    },
+    {
+      "prefix": "TS",
+      "bundled": false,
+      "songs": 173,
+      "files": 496,
+      "bytes": 63114564,
+      "url": "notes-TS.zip",
+      "sha256": "ec54177c72443d2b1f799eeea3d9f5941cac95ac75030a9d68837e428cc0f9e6"
+    },
+    {
+      "prefix": "DH",
+      "bundled": false,
+      "songs": 276,
+      "files": 675,
+      "bytes": 93575044,
+      "url": "notes-DH.zip",
+      "sha256": "5011a4b884fb18a8efd87fd2d3ffa0a8a1ca9d15e82fabcedeaf950fb81ebf66"
+    },
+    {
+      "prefix": "PY",
+      "bundled": false,
+      "songs": 3,
+      "files": 10,
+      "bytes": 2629184,
+      "url": "notes-PY.zip",
+      "sha256": "d3ba5f1467bc79a0f0bd7497b36b71c409eda03aeb0360cbed12137f2317d782"
+    },
+    {
+      "prefix": "YI",
+      "bundled": false,
+      "songs": 47,
+      "files": 187,
+      "bytes": 22698241,
+      "url": "notes-YI.zip",
+      "sha256": "533f722a55118e09a3c44b65469d649b781b85cc7f1482343e5937cee049c4a9"
+    },
+    {
+      "prefix": "UL",
+      "bundled": false,
+      "songs": 7,
+      "files": 25,
+      "bytes": 1651441,
+      "url": "notes-UL.zip",
+      "sha256": "0874d83f7d1f11234727fd8e1fe8daff1264ed0d464a6c728901cec7155fc89d"
+    },
+    {
+      "prefix": "PS",
+      "bundled": false,
+      "songs": 1,
+      "files": 1,
+      "bytes": 424375,
+      "url": "notes-PS.zip",
+      "sha256": "34e4cace1336a4128c0d008018e3a93fec14f1b73925496adfaeb5640a1e10a0"
+    }
+  ]
+}

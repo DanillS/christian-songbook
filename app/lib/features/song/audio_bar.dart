@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../../l10n/l10n.dart';
+
 /// Offline audio player for a song asset (bundled WAV/MP3/AAC).
 class AudioBar extends StatefulWidget {
   const AudioBar({super.key, required this.asset, this.stage = false});
@@ -45,14 +47,16 @@ class _AudioBarState extends State<AudioBar> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     if (_error != null) {
       return Card(
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Text(
-            'Аудио недоступно: $_error',
-            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+            l10n.audioUnavailable(_error!),
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.error),
           ),
         ),
       );
@@ -74,7 +78,7 @@ class _AudioBarState extends State<AudioBar> {
                 final loading =
                     state?.processingState == ProcessingState.loading || !_ready;
                 return IconButton(
-                  tooltip: playing ? 'Пауза' : 'Слушать',
+                  tooltip: playing ? l10n.pause : l10n.listen,
                   onPressed: !_ready
                       ? null
                       : () => playing ? _player.pause() : _player.play(),
@@ -134,7 +138,7 @@ class _AudioBarState extends State<AudioBar> {
               ),
             ),
             PopupMenuButton<double>(
-              tooltip: 'Скорость',
+              tooltip: l10n.audioSpeed,
               initialValue: _speed,
               onSelected: (value) async {
                 setState(() => _speed = value);

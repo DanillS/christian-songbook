@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/i18n/sync_messages.dart';
 import '../../core/providers.dart';
 import '../../core/search/transpose.dart';
+import '../../l10n/l10n.dart';
 
 class SubmissionFormScreen extends ConsumerStatefulWidget {
   const SubmissionFormScreen({super.key});
@@ -46,11 +48,12 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
     if (!_formKey.currentState!.validate()) return;
     final stanzas = _stanzas();
     if (stanzas.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Добавьте хотя бы один куплет.')),
+        SnackBar(content: Text(l10n.needStanza)),
       );
       return;
     }
@@ -87,9 +90,7 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            wasAuthorized && !failed
-                ? 'Заявка отправлена на проверку.'
-                : 'Заявка сохранена. Отправится при следующей синхронизации.',
+            wasAuthorized && !failed ? l10n.submitted : l10n.savedOffline,
           ),
         ),
       );
@@ -101,8 +102,8 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
         SnackBar(
           content: Text(
             saved
-                ? 'Заявка сохранена, но синхронизация не удалась: $error'
-                : 'Не удалось сохранить заявку: $error',
+                ? l10n.savedSyncFailed(localizeApiError(l10n, error))
+                : l10n.saveFailed(localizeApiError(l10n, error)),
           ),
         ),
       );
@@ -113,9 +114,10 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final session = ref.watch(serverSessionProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Новая заявка')),
+      appBar: AppBar(title: Text(l10n.newSubmission)),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -123,9 +125,8 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
           children: [
             Text(
               session.isAuthorized
-                  ? 'Заявка уйдёт редактору после нажатия «Отправить».'
-                  : 'Сервер не подключён: заявка сохранится на устройстве и отправится '
-                      'после подключения в разделе «Ещё».',
+                  ? l10n.submissionAuthorizedHint
+                  : l10n.submissionOfflineHint,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -134,18 +135,18 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
             TextFormField(
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Название песни',
-                hintText: 'Например: Великий Бог',
+              decoration: InputDecoration(
+                labelText: l10n.songTitleLabel,
+                hintText: l10n.songTitleHint,
               ),
               validator: (value) => value == null || value.trim().length < 2
-                  ? 'Введите название'
+                  ? l10n.songTitleRequired
                   : null,
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               value: _key,
-              decoration: const InputDecoration(labelText: 'Тональность'),
+              decoration: InputDecoration(labelText: l10n.keyLabel),
               items: kAllKeys
                   .map((key) => DropdownMenuItem(value: key, child: Text(key)))
                   .toList(),
@@ -154,10 +155,10 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
             const SizedBox(height: 12),
             TextFormField(
               controller: _tags,
-              decoration: const InputDecoration(
-                labelText: 'Темы',
-                hintText: 'хвала, воскресение, молитва',
-                helperText: 'Через запятую — помогает поиску',
+              decoration: InputDecoration(
+                labelText: l10n.tagsLabel,
+                hintText: l10n.tagsHint,
+                helperText: l10n.tagsHelper,
               ),
             ),
             const SizedBox(height: 12),
@@ -167,19 +168,18 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
               maxLines: 30,
               keyboardType: TextInputType.multiline,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Текст песни',
-                hintText: 'Куплеты отделяйте пустой строкой.',
+              decoration: InputDecoration(
+                labelText: l10n.lyricsLabel,
+                hintText: l10n.lyricsHint,
                 alignLabelWithHint: true,
               ),
               validator: (value) => value == null || value.trim().length < 10
-                  ? 'Введите текст песни'
+                  ? l10n.lyricsRequired
                   : null,
             ),
             const SizedBox(height: 8),
             Text(
-              'Публикуются только проверенные материалы. Указывайте автора и источник, '
-              'если текст не ваш.',
+              l10n.publishingNote,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -194,7 +194,7 @@ class _SubmissionFormScreenState extends ConsumerState<SubmissionFormScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.send),
-              label: Text(_saving ? 'Сохраняем…' : 'Отправить'),
+              label: Text(_saving ? l10n.saving : l10n.send),
             ),
           ],
         ),

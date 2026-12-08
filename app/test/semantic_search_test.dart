@@ -90,6 +90,18 @@ void main() {
     expect(outcome.items, isNotEmpty);
   });
 
+  test('English and Chinese queries reach the Russian catalogue', () async {
+    final songs = SongRepository(database);
+
+    final english = await songs.search('hope');
+    expect(english.terms, contains('надежд'));
+    expect(english.items, isNotEmpty);
+
+    final chinese = await songs.search('盼望');
+    expect(chinese.terms, contains('надежд'));
+    expect(chinese.items, isNotEmpty);
+  });
+
   test('normalized vector is its own cosine', () {
     final vector = vectorOf(11);
     expect(cosineSimilarity(vector, vector), closeTo(1.0, 0.0001));

@@ -255,7 +255,14 @@ class AppDatabase {
 
         // Removed songs (e.g. the old demo catalog) must not leave dangling
         // favourites, setlist entries or notes behind.
-        for (final table in const ['favorite', 'collection_item', 'note']) {
+        for (final table in const [
+          'favorite',
+          'collection_item',
+          'note',
+          'recent_song',
+          'song_override',
+          'performance',
+        ]) {
           db.execute(
             'DELETE FROM $table WHERE song_id NOT IN (SELECT id FROM song)',
           );

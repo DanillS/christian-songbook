@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../core/models/song.dart';
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 
 class SetlistScreen extends ConsumerWidget {
@@ -12,37 +14,64 @@ class SetlistScreen extends ConsumerWidget {
 
   final int collectionId;
 
-  Future<void> _export(BuildContext context, WidgetRef ref, String title,
-      List<SetlistItem> items) async {
+  String _asText(String title, List<SetlistItem> items) {
     final buffer = StringBuffer('$title\n\n');
     for (final item in items) {
       final book = item.bookTitle == null ? '' : ' [${item.bookTitle}]';
       buffer.writeln('${item.position}. ${item.title}$book — ${item.key}');
     }
-    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    return buffer.toString();
+  }
+
+  Future<void> _copy(
+    BuildContext context,
+    String title,
+    List<SetlistItem> items,
+  ) async {
+    await Clipboard.setData(
+      ClipboardData(text: _asText(title, items)),
+    );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Список скопирован в буфер обмена')),
+        SnackBar(content: Text(context.l10n.setlistCopied)),
+      );
+    }
+  }
+
+  Future<void> _share(
+    BuildContext context,
+    String title,
+    List<SetlistItem> items,
+  ) async {
+    try {
+      await Share.share(_asText(title, items), subject: title);
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.shareError('$error'))),
       );
     }
   }
 
   Future<void> _delete(
-      BuildContext context, WidgetRef ref, String title) async {
+    BuildContext context,
+    WidgetRef ref,
+    String title,
+  ) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Удалить подборку?'),
-        content: Text(
-            '«$title» будет удалена с устройства. Песни останутся в каталоге.'),
+        title: Text(l10n.deleteSetlistTitle),
+        content: Text(l10n.deleteSetlistBody(title)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Отмена'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Удалить'),
+            child: Text(l10n.delete),
           ),
         ],
       ),
@@ -58,30 +87,43 @@ class SetlistScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final itemsAsync = ref.watch(setlistItemsProvider(collectionId));
+    final l10n = context.l10n;
     final setlists =
         ref.watch(setlistsProvider).valueOrNull ?? const <SetlistSummary>[];
     final title = setlists
             .where((setlist) => setlist.id == collectionId)
             .map((setlist) => setlist.title)
             .firstOrNull ??
-        'Подборка';
+        l10n.setlistFallback;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         actions: [
           itemsAsync.maybeWhen(
-            data: (items) => IconButton(
-              tooltip: 'Скопировать список',
-              onPressed: items.isEmpty
-                  ? null
-                  : () => _export(context, ref, title, items),
-              icon: const Icon(Icons.ios_share),
+            data: (items) => Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: l10n.copySetlist,
+                  onPressed: items.isEmpty
+                      ? null
+                      : () => _copy(context, title, items),
+                  icon: const Icon(Icons.copy_all_outlined),
+                ),
+                IconButton(
+                  tooltip: l10n.publishSetlist,
+                  onPressed: items.isEmpty
+                      ? null
+                      : () => _share(context, title, items),
+                  icon: const Icon(Icons.ios_share),
+                ),
+              ],
             ),
             orElse: () => const SizedBox.shrink(),
           ),
           IconButton(
-            tooltip: 'Удалить подборку',
+            tooltip: l10n.deleteSetlistTitle,
             onPressed: () => _delete(context, ref, title),
             icon: const Icon(Icons.delete_outline),
           ),
@@ -91,15 +133,15 @@ class SetlistScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Ошибка чтения подборки',
+          title: l10n.setlistReadError,
           subtitle: '$error',
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const EmptyState(
+            return EmptyState(
               icon: Icons.playlist_add,
-              title: 'В подборке пусто',
-              subtitle: 'Откройте песню и нажмите «Добавить в подборку».',
+              title: l10n.setlistEmptyTitle,
+              subtitle: l10n.setlistEmptySubtitle,
             );
           }
 

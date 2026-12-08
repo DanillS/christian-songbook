@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/repos/song_repository.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/song_tile.dart';
 
@@ -99,7 +100,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Поиск')),
+      appBar: AppBar(title: Text(context.l10n.searchTitle)),
       body: Column(
         children: [
           Padding(
@@ -111,7 +112,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               onChanged: _onChanged,
               onSubmitted: _run,
               decoration: InputDecoration(
-                hintText: 'О чём песня? Например: надежда в трудный час',
+                hintText: context.l10n.searchSemanticHint,
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _controller.text.isEmpty
                     ? null
@@ -131,7 +132,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               children: [
                 FilterChip(
                   avatar: const Icon(Icons.auto_awesome, size: 18),
-                  label: const Text('По смыслу'),
+                  label: Text(context.l10n.searchByMeaning),
                   selected: _semantic,
                   onSelected: (value) {
                     setState(() => _semantic = value);
@@ -141,7 +142,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 const Spacer(),
                 if (_result != null && !_loading)
                   Text(
-                    '${_result!.items.length} · ${(_result!.elapsedMicros / 1000).toStringAsFixed(1)} мс',
+                    context.l10n.searchStats(
+                      _result!.items.length,
+                      (_result!.elapsedMicros / 1000).toStringAsFixed(1),
+                    ),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.outline,
                     ),
@@ -160,9 +164,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final terms = result.terms.take(5).join(', ');
     final suffix = terms.isEmpty ? '' : ' · $terms';
     return switch (result.engine) {
-      SemanticEngine.onnx => 'Смысловой поиск (rubert-tiny2)$suffix',
-      SemanticEngine.tfidf => 'Гибрид: слова + TF-IDF$suffix',
-      SemanticEngine.none => 'Поиск по словам$suffix',
+      SemanticEngine.onnx => '${context.l10n.searchEngineOnnx}$suffix',
+      SemanticEngine.tfidf => '${context.l10n.searchEngineTfidf}$suffix',
+      SemanticEngine.none => '${context.l10n.searchEngineLexical}$suffix',
     };
   }
 
@@ -174,31 +178,30 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (_error != null) {
       return EmptyState(
         icon: Icons.error_outline,
-        title: 'Поиск не удался',
+        title: context.l10n.searchFailed,
         subtitle: '$_error',
         action: FilledButton.icon(
           onPressed: () => _run(_controller.text),
           icon: const Icon(Icons.refresh),
-          label: const Text('Повторить'),
+          label: Text(context.l10n.retry),
         ),
       );
     }
 
     final result = _result;
     if (result == null) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.travel_explore,
-        title: 'Ищите словами или смыслом',
-        subtitle: '«прощение», «пасха», «мир в сердце» или номер песни.\n'
-            'Поиск работает полностью офлайн.',
+        title: context.l10n.searchEmptyTitle,
+        subtitle: context.l10n.searchEmptySubtitle,
       );
     }
 
     if (result.items.isEmpty) {
-      return const EmptyState(
+      return EmptyState(
         icon: Icons.search_off,
-        title: 'Ничего не найдено',
-        subtitle: 'Попробуйте другие слова или отключите поиск по смыслу.',
+        title: context.l10n.searchNoResults,
+        subtitle: context.l10n.searchNoResultsSubtitle,
       );
     }
 

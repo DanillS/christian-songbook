@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/song_tile.dart';
 
@@ -12,27 +13,27 @@ class FavoritesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final favoritesAsync = ref.watch(favoritesProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Избранное')),
+      appBar: AppBar(title: Text(l10n.favoritesTitle)),
       body: favoritesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Ошибка чтения избранного',
+          title: l10n.favoritesReadError,
           subtitle: '$error',
         ),
         data: (songs) {
           if (songs.isEmpty) {
             return EmptyState(
               icon: Icons.favorite_border,
-              title: 'Пока пусто',
-              subtitle:
-                  'Отмечайте песни звёздочкой — они появятся здесь и будут доступны офлайн.',
+              title: l10n.favoritesEmptyTitle,
+              subtitle: l10n.favoritesEmptySubtitle,
               action: FilledButton.icon(
                 onPressed: () => context.go('/library'),
                 icon: const Icon(Icons.library_music),
-                label: const Text('Открыть сборники'),
+                label: Text(l10n.openBooks),
               ),
             );
           }

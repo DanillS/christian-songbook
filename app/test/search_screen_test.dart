@@ -5,6 +5,7 @@ import 'package:songbook/core/db/app_database.dart';
 import 'package:songbook/core/providers.dart';
 import 'package:songbook/core/repos/song_repository.dart';
 import 'package:songbook/features/search/search_screen.dart';
+import 'package:songbook/l10n/l10n.dart';
 
 /// Simulates a corrupt search index so the screen must render an error state.
 class _FailingSongRepository extends SongRepository {
@@ -29,7 +30,12 @@ void main() {
           songRepositoryProvider
               .overrideWithValue(_FailingSongRepository(database)),
         ],
-        child: const MaterialApp(home: SearchScreen()),
+        child: const MaterialApp(
+          locale: Locale('ru'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: SearchScreen(),
+        ),
       ),
     );
 

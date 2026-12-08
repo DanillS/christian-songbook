@@ -20,6 +20,27 @@ void main() {
       expect(buildFtsQuery(['надежд', 'мир']), 'надежд* OR мир*');
       expect(buildFtsQuery(['"', 'x']), '');
     });
+
+    test('maps English concepts to the Russian index', () {
+      expect(searchTerms('hope'), contains('надежд'));
+      expect(
+        searchTerms('love and grace'),
+        containsAll(['любов', 'благодат']),
+      );
+      expect(searchTerms('holy spirit'), containsAll(['дух', 'свят']));
+    });
+
+    test('maps Chinese concepts to the Russian index', () {
+      expect(searchTerms('盼望'), contains('надежд'));
+      expect(searchTerms('耶稣'), containsAll(['иисус', 'христос']));
+      expect(searchTerms('圣灵'), containsAll(['дух', 'свят']));
+    });
+
+    test('builds a Russian semantic query for non-Cyrillic input', () {
+      expect(semanticQuery('hope'), 'надежда');
+      expect(hasCyrillic('надежда'), isTrue);
+      expect(hasCyrillic('hope'), isFalse);
+    });
   });
 
   group('transpose', () {

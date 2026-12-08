@@ -211,15 +211,15 @@ class SongRepository {
       }
     }
 
-    final terms = tokenize(query);
+    final terms = searchTerms(query);
     final ftsScores = _ftsScores(terms);
     final tfidfScores =
         semantic && terms.isNotEmpty ? _vectorScores(terms) : const <int, double>{};
 
     var engine = SemanticEngine.none;
     var denseScores = const <int, double>{};
-    if (semantic && _queryEncoder != null) {
-      final queryVector = await _queryEncoder.embedQuery(query);
+    if (semantic && terms.isNotEmpty && _queryEncoder != null) {
+      final queryVector = await _queryEncoder.embedQuery(semanticQuery(query));
       if (queryVector != null && queryVector.isNotEmpty) {
         denseScores = _denseScores(queryVector);
         if (denseScores.isNotEmpty) engine = SemanticEngine.onnx;

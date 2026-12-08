@@ -8,12 +8,33 @@ import 'package:printing/printing.dart';
 import '../../core/models/song.dart';
 import '../../core/search/transpose.dart';
 
+/// Localized captions embedded into the exported PDF.
+class SheetLabels {
+  const SheetLabels({
+    required this.key,
+    required this.chords,
+    required this.refrain,
+    required this.collection,
+    required this.offline,
+  });
+
+  final String key;
+  final String chords;
+  final String refrain;
+  final String collection;
+  final String offline;
+}
+
 /// Builds an A4 chord sheet (lyrics + chords) and opens the system share sheet.
 class SheetExporter {
   static const String _fontAsset = 'assets/fonts/NotoSans-Regular.ttf';
 
-  static Future<void> share(SongDetail song, {String? key}) async {
-    final bytes = await build(song, key: key);
+  static Future<void> share(
+    SongDetail song, {
+    String? key,
+    SheetLabels? labels,
+  }) async {
+    final bytes = await build(song, key: key, labels: labels);
     await Printing.sharePdf(bytes: bytes, filename: fileName(song));
   }
 
@@ -30,7 +51,19 @@ class SheetExporter {
   /// Renders the PDF in memory (kept separate from sharing so it is testable).
   ///
   /// [key] lets the printed sheet follow the key the user transposed to.
-  static Future<Uint8List> build(SongDetail song, {String? key}) async {
+  static Future<Uint8List> build(
+    SongDetail song, {
+    String? key,
+    SheetLabels? labels,
+  }) async {
+    final caption = labels ??
+        const SheetLabels(
+          key: 'Тональность',
+          chords: 'Аккорды',
+          refrain: 'ПРИПЕВ',
+          collection: 'Сборник',
+          offline: 'офлайн-версия',
+        );
     final displayKey = key ?? song.key;
     final chords = displayKey == song.key
         ? song.chords
@@ -57,12 +90,12 @@ class SheetExporter {
               children: [
                 pw.Text(
                   headerTitle(song),
-                  style: const pw.TextStyle(
+                  style: pw.TextStyle(
                       fontSize: 20, fontWeight: pw.FontWeight.bold),
                 ),
                 pw.SizedBox(height: 6),
                 pw.Text(
-                  'Тональность $displayKey · ${song.summary.tempo} bpm · ${song.meter}',
+                  '${caption.key} $displayKey · ${song.summary.tempo} bpm · ${song.meter}',
                   style: const pw.TextStyle(
                       fontSize: 11, color: PdfColors.grey800),
                 ),
@@ -84,8 +117,8 @@ class SheetExporter {
                 borderRadius: pw.BorderRadius.circular(4),
               ),
               child: pw.Text(
-                'Аккорды: ${chords.join('  –  ')}',
-                style: const pw.TextStyle(
+                '${caption.chords}: ${chords.join('  –  ')}',
+                style: pw.TextStyle(
                     fontSize: 12, fontWeight: pw.FontWeight.bold),
               ),
             ),
@@ -107,7 +140,7 @@ class SheetExporter {
                 children: [
                   if (stanza.isRefrain)
                     pw.Text(
-                      'ПРИПЕВ',
+                      caption.refrain,
                       style: const pw.TextStyle(
                         fontSize: 9,
                         letterSpacing: 1.2,
@@ -131,7 +164,7 @@ class SheetExporter {
           ),
           pw.SizedBox(height: 20),
           pw.Text(
-            '${song.summary.bookTitle ?? 'Сборник'} · офлайн-версия · '
+            '${song.summary.bookTitle ?? caption.collection} · ${caption.offline} · '
             '${DateTime.now().toIso8601String().substring(0, 10)}',
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey500),
           ),

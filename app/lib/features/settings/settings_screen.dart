@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/i18n/sync_messages.dart';
 import '../../core/providers.dart';
+import '../../core/services/update_service.dart';
+import '../../l10n/l10n.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -17,9 +21,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   void initState() {
     super.initState();
-    // The session is loaded asynchronously at startup.  If it is already
-    // available before this screen is built, `ref.listen` will never fire,
-    // so seed the field here as well.
     _url.text = ref.read(serverSessionProvider).baseUrl;
   }
 
@@ -39,9 +40,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(syncControllerProvider.notifier).connect(_url.text);
     if (!mounted) return;
     final outcome = ref.read(syncControllerProvider);
+    final l10n = context.l10n;
     outcome.when(
-      data: (summary) => _showMessage(summary?.message ?? 'Сервер подключён.'),
-      error: (error, _) => _showMessage('Не удалось подключиться: $error'),
+      data: (summary) => _showMessage(
+        summary == null
+            ? l10n.serverConnected
+            : localizeSyncSummary(l10n, summary),
+      ),
+      error: (error, _) => _showMessage(
+        l10n.connectFailed(localizeApiError(l10n, error)),
+      ),
       loading: () {},
     );
   }
@@ -50,22 +58,81 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await ref.read(syncControllerProvider.notifier).sync();
     if (!mounted) return;
     final outcome = ref.read(syncControllerProvider);
+    final l10n = context.l10n;
     outcome.when(
-      data: (summary) => _showMessage(summary?.message ?? 'Готово.'),
-      error: (error, _) => _showMessage('Ошибка синхронизации: $error'),
+      data: (summary) => _showMessage(
+        summary == null ? l10n.syncDone : localizeSyncSummary(l10n, summary),
+      ),
+      error: (error, _) => _showMessage(
+        l10n.syncFailed(localizeApiError(l10n, error)),
+      ),
       loading: () {},
+    );
+  }
+
+  Future<void> _checkUpdates() async {
+    await ref.read(updateControllerProvider.notifier).check(force: true);
+    if (!mounted) return;
+    final l10n = context.l10n;
+    final state = ref.read(updateControllerProvider);
+    state.when(
+      data: (check) {
+        if (check == null) return;
+        if (check.hasUpdate) {
+          _showUpdateDialog(check);
+        } else if (check.error != null) {
+          _showMessage(l10n.updateCheckFailed(check.error!));
+        } else {
+          _showMessage(l10n.upToDate);
+        }
+      },
+      error: (error, _) => _showMessage(l10n.updateCheckFailed('$error')),
+      loading: () {},
+    );
+  }
+
+  Future<void> _showUpdateDialog(UpdateCheck check) async {
+    final l10n = context.l10n;
+    final release = check.release!;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.updateAvailable(release.version)),
+        content: Text(l10n.updateAvailableBody(release.version)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.later),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final uri = Uri.tryParse(release.url);
+              if (uri != null) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+            child: Text(l10n.openRelease),
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final themeMode = ref.watch(themeModeProvider);
     final statsAsync = ref.watch(statsProvider);
     final database = ref.watch(databaseProvider);
     final session = ref.watch(serverSessionProvider);
     final syncState = ref.watch(syncControllerProvider);
     final pendingAsync = ref.watch(pendingSubmissionsProvider);
+    final recentAsync = ref.watch(recentSongsProvider);
+    final updateState = ref.watch(updateControllerProvider);
+    final localeCode =
+        ref.watch(localeControllerProvider)?.languageCode ?? 'system';
+    final version = ref.watch(appVersionProvider).valueOrNull ?? '…';
 
     ref.listen(serverSessionProvider, (previous, next) {
       if (_url.text.isEmpty && next.baseUrl.isNotEmpty) {
@@ -75,8 +142,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     final lastSync = database.meta('last_sync');
 
+    String updateSubtitle() {
+      return updateState.when(
+        loading: () => l10n.checkingUpdates,
+        error: (error, _) => l10n.updateCheckFailed('$error'),
+        data: (check) {
+          if (check == null) return l10n.checkUpdates;
+          if (check.hasUpdate) {
+            return l10n.updateAvailable(check.release!.version);
+          }
+          if (check.error != null) {
+            return l10n.updateCheckFailed(check.error!);
+          }
+          return l10n.upToDate;
+        },
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Ещё')),
+      appBar: AppBar(title: Text(l10n.moreTitle)),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -86,22 +170,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Оформление', style: theme.textTheme.titleMedium),
+                  Text(l10n.appearance, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                   SegmentedButton<ThemeMode>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
-                          value: ThemeMode.system,
-                          icon: Icon(Icons.brightness_auto),
-                          label: Text('Система')),
+                        value: ThemeMode.system,
+                        icon: const Icon(Icons.brightness_auto),
+                        label: Text(l10n.themeSystem),
+                      ),
                       ButtonSegment(
-                          value: ThemeMode.light,
-                          icon: Icon(Icons.light_mode),
-                          label: Text('Светлая')),
+                        value: ThemeMode.light,
+                        icon: const Icon(Icons.light_mode),
+                        label: Text(l10n.themeLight),
+                      ),
                       ButtonSegment(
-                          value: ThemeMode.dark,
-                          icon: Icon(Icons.dark_mode),
-                          label: Text('Тёмная')),
+                        value: ThemeMode.dark,
+                        icon: const Icon(Icons.dark_mode),
+                        label: Text(l10n.themeDark),
+                      ),
                     ],
                     selected: {themeMode},
                     onSelectionChanged: (selection) => ref
@@ -115,15 +202,65 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 12),
           Card(
             child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.languageSection, style: theme.textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.languageHint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    value: localeCode,
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.translate),
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'system',
+                        child: Text(l10n.languageSystem),
+                      ),
+                      DropdownMenuItem(
+                        value: 'ru',
+                        child: Text(l10n.languageRussian),
+                      ),
+                      DropdownMenuItem(
+                        value: 'en',
+                        child: Text(l10n.languageEnglish),
+                      ),
+                      DropdownMenuItem(
+                        value: 'zh',
+                        child: Text(l10n.languageChinese),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        ref
+                            .read(localeControllerProvider.notifier)
+                            .setCode(value);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Сервер', style: theme.textTheme.titleMedium),
+                  Text(l10n.serverSection, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 4),
                   Text(
-                    'Приложение работает офлайн. Сервер нужен только для синхронизации '
-                    'избранного и подборок и для отправки заявок редактору.',
+                    l10n.serverDescription,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -131,10 +268,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _url,
-                    decoration: const InputDecoration(
-                      labelText: 'Адрес API',
+                    decoration: InputDecoration(
+                      labelText: l10n.apiAddress,
                       hintText: 'http://10.0.2.2:8787',
-                      prefixIcon: Icon(Icons.dns_outlined),
+                      prefixIcon: const Icon(Icons.dns_outlined),
                     ),
                     keyboardType: TextInputType.url,
                   ),
@@ -154,8 +291,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       Expanded(
                         child: Text(
                           session.isAuthorized
-                              ? 'Подключено · ${session.userId ?? (session.deviceId.length > 8 ? session.deviceId.substring(0, 8) : session.deviceId)}'
-                              : 'Не подключено',
+                              ? l10n.connectedAs(
+                                  session.userId ??
+                                      (session.deviceId.length > 8
+                                          ? session.deviceId.substring(0, 8)
+                                          : session.deviceId),
+                                )
+                              : l10n.notConnected,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -163,7 +305,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       if (lastSync != null)
                         Text(
-                          'синк: ${_formatLastSync(lastSync)}',
+                          l10n.lastSync(_formatLastSync(lastSync)),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: theme.colorScheme.outline,
                           ),
@@ -179,7 +321,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Text(
-                        '${syncState.error}',
+                        l10n.syncFailed(
+                          localizeApiError(l10n, syncState.error!),
+                        ),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.error,
                         ),
@@ -192,12 +336,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       FilledButton.icon(
                         onPressed: syncState.isLoading ? null : _connect,
                         icon: const Icon(Icons.login),
-                        label: const Text('Подключить'),
+                        label: Text(l10n.connect),
                       ),
                       OutlinedButton.icon(
                         onPressed: syncState.isLoading ? null : _sync,
                         icon: const Icon(Icons.cloud_sync),
-                        label: const Text('Синхронизировать'),
+                        label: Text(l10n.sync),
                       ),
                     ],
                   ),
@@ -211,12 +355,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               children: [
                 ListTile(
                   leading: const Icon(Icons.outbox_outlined),
-                  title: const Text('Мои заявки'),
+                  title: Text(l10n.mySubmissions),
                   subtitle: pendingAsync.when(
                     loading: () => const Text('…'),
-                    error: (_, __) => const Text('Локальная очередь'),
+                    error: (_, __) => Text(l10n.localQueue),
                     data: (count) => Text(
-                      count == 0 ? 'Нет активных заявок' : 'В очереди: $count',
+                      count == 0
+                          ? l10n.noActiveSubmissions
+                          : l10n.queuedSubmissions(count),
                     ),
                   ),
                   trailing: const Icon(Icons.chevron_right),
@@ -225,12 +371,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.library_add_outlined),
-                  title: const Text('Предложить песню'),
-                  subtitle: const Text('Текст или перевод — редактор проверит'),
+                  title: Text(l10n.proposeSong),
+                  subtitle: Text(l10n.proposeSubtitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/submissions/new'),
                 ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.history),
+                  title: Text(l10n.recentlyOpened),
+                  subtitle: recentAsync.maybeWhen(
+                    data: (songs) => Text(
+                      songs.isEmpty
+                          ? l10n.recentEmpty
+                          : l10n.songsCount(songs.length),
+                    ),
+                    orElse: () => const Text('…'),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/recent'),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  title: Text(l10n.notesManage),
+                  subtitle: Text(l10n.notesPacksHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/notes'),
+                ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.system_update_alt),
+              title: Text(l10n.checkUpdates),
+              subtitle: Text(updateSubtitle()),
+              trailing: updateState.isLoading
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh),
+              onTap: updateState.isLoading ? null : _checkUpdates,
             ),
           ),
           const SizedBox(height: 12),
@@ -240,18 +425,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Контент', style: theme.textTheme.titleMedium),
+                  Text(l10n.contentSection, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                   statsAsync.when(
                     loading: () => const LinearProgressIndicator(),
-                    error: (error, _) => Text('Ошибка: $error'),
+                    error: (error, _) => Text('$error'),
                     data: (stats) => Column(
                       children: [
-                        _row(theme, 'Сборников', '${stats['books']}'),
-                        _row(theme, 'Песен', '${stats['songs']}'),
-                        _row(theme, 'Куплетов', '${stats['stanzas']}'),
-                        _row(theme, 'Тем', '${stats['tags']}'),
-                        _row(theme, 'В избранном', '${stats['favorites']}'),
+                        _row(theme, l10n.statBooks, '${stats['books']}'),
+                        _row(theme, l10n.statSongs, '${stats['songs']}'),
+                        _row(theme, l10n.statStanzas, '${stats['stanzas']}'),
+                        _row(theme, l10n.statTags, '${stats['tags']}'),
+                        _row(
+                          theme,
+                          l10n.statFavorites,
+                          '${stats['favorites']}',
+                        ),
                       ],
                     ),
                   ),
@@ -266,19 +455,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('О приложении', style: theme.textTheme.titleMedium),
+                  Text(l10n.aboutTitle, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
-                    'Приложение работает без интернета: тексты, поиск, избранное и подборки хранятся на устройстве. '
-                    'Поиск по смыслу считается локально (ONNX rubert-tiny2, с откатом на TF-IDF), без отправки данных в сеть.',
+                    l10n.aboutBody,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _row(theme, 'Версия', '0.5.0'),
-                  _row(theme, 'Схема данных', database.meta('schema') ?? '—'),
-                  _row(theme, 'Формат', 'пакеты контента + локальная БД'),
+                  _row(theme, l10n.versionLabel, version),
+                  _row(
+                    theme,
+                    l10n.schemaLabel,
+                    database.meta('schema') ?? '—',
+                  ),
+                  _row(theme, l10n.formatLabel, l10n.formatValue),
                 ],
               ),
             ),

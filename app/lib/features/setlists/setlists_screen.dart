@@ -3,27 +3,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/empty_state.dart';
 
 class SetlistsScreen extends ConsumerWidget {
   const SetlistsScreen({super.key});
 
   Future<void> _create(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final controller = TextEditingController();
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Новая подборка'),
+        title: Text(l10n.newSetlist),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(hintText: 'Например: Пасхальное служение'),
+          decoration: InputDecoration(hintText: l10n.setlistNameHint),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Отмена')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(context, controller.text),
-            child: const Text('Создать'),
+            child: Text(l10n.create),
           ),
         ],
       ),
@@ -38,27 +43,27 @@ class SetlistsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final setlistsAsync = ref.watch(setlistsProvider);
+    final l10n = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Мои подборки')),
+      appBar: AppBar(title: Text(l10n.setlistsTitle)),
       body: setlistsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => EmptyState(
           icon: Icons.error_outline,
-          title: 'Ошибка чтения подборок',
+          title: l10n.setlistsReadError,
           subtitle: '$error',
         ),
         data: (setlists) {
           if (setlists.isEmpty) {
             return EmptyState(
               icon: Icons.queue_music,
-              title: 'Подборок пока нет',
-              subtitle:
-                  'Соберите порядок песен для служения: добавляйте песни из карточки песни или создайте подборку здесь.',
+              title: l10n.setlistsEmptyTitle,
+              subtitle: l10n.setlistsEmptySubtitle,
               action: FilledButton.icon(
                 onPressed: () => _create(context, ref),
                 icon: const Icon(Icons.add),
-                label: const Text('Создать подборку'),
+                label: Text(l10n.createSetlist),
               ),
             );
           }
@@ -71,11 +76,12 @@ class SetlistsScreen extends ConsumerWidget {
               final setlist = setlists[index];
               return ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+                  backgroundColor:
+                      Theme.of(context).colorScheme.secondaryContainer,
                   child: const Icon(Icons.queue_music, size: 20),
                 ),
                 title: Text(setlist.title),
-                subtitle: Text('${setlist.count} песен'),
+                subtitle: Text(l10n.setlistSongs(setlist.count)),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/setlists/${setlist.id}'),
               );

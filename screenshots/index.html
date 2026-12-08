@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка приложения на эмуляторе — 0.6.0</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  header {
+    padding: 28px 36px 22px;
+    background: linear-gradient(135deg, #14532d, #0f766e);
+  }
+  header h1 { margin: 0 0 6px; font-size: 26px; }
+  header p { margin: 0; color: #d1fae5; line-height: 1.5; }
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 24px 80px;
+    display: grid;
+    gap: 28px;
+  }
+  section {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.35);
+  }
+  .text { padding: 18px 22px 6px; }
+  .text h2 { margin: 0 0 6px; font-size: 20px; }
+  .text p { margin: 0; color: #94a3b8; line-height: 1.5; }
+  .shot { padding: 16px; background: #0b1220; }
+  .shots {
+    padding: 16px;
+    background: #0b1220;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .shot img, .shots img {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    border-radius: 12px;
+    border: 1px solid #334155;
+  }
+  .shots img { max-width: 320px; }
+  .badge {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #065f46;
+    color: #a7f3d0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .4px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Сборники христиан — проверка на эмуляторе</h1>
+  <p>Pixel 9a · Android 16 · APK 0.6.0+8 · 13 сборников, 5 152 песни<br>
+     RU / EN / ZH интерфейс · англо- и китайско-русский поиск · настоящие ноты сборников</p>
+</header>
+<main id="gallery">
+
+  <section>
+    <div class="text">
+      <span class="badge">РУССКИЙ</span>
+      <h2>Главный экран</h2>
+      <p>13 сборников, количество песен и язык оригинала. Вверху — недавно открытые песни.</p>
+    </div>
+    <div class="shot"><img src="18-books-060-ru.png" alt="Сборники на русском"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">ENGLISH</span>
+      <h2>Английский интерфейс</h2>
+      <p>Названия сборников, темы и подписи переведены, тексты песен остаются на языке оригинала.</p>
+    </div>
+    <div class="shot"><img src="14-books-060-en.png" alt="Songbooks in English"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">中文</span>
+      <h2>Китайский интерфейс</h2>
+      <p>Тот же каталог и те же тексты песен; локализованы экраны, сборники и поиск.</p>
+    </div>
+    <div class="shot"><img src="20-books-060-zh.png" alt="中文诗歌集"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">ПОИСК</span>
+      <h2>Английский запрос → русский каталог</h2>
+      <p>Запрос «hope» сопоставляется с понятием «надежда» и находит песни; движок показывает
+         русский терм «надежд».</p>
+    </div>
+    <div class="shot"><img src="21-search-hope-060.png" alt="Поиск hope"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">НЕДАВНИЕ</span>
+      <h2>Недавно открытые песни</h2>
+      <p>Полоса на главном экране и отдельный список в «Ещё». Номер и название не обрезаются.</p>
+    </div>
+    <div class="shot"><img src="25-books-recent-060-ru.png" alt="Недавно открытые"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">НОТЫ</span>
+      <h2>Реальный набор нот сборника</h2>
+      <p>Для «Прекрасного удела» — 210 песен, 501 PDF, 63,5 МБ. Набор скачивается с GitHub
+         Releases, кэшируется и работает офлайн; если нот нет, приложение честно об этом пишет.</p>
+    </div>
+    <div class="shots">
+      <img src="22-note-pack-sheet-060-zh.png" alt="Карточка набора нот">
+      <img src="23-note-pack-downloaded-060-zh.png" alt="Ноты скачаны">
+      <img src="24-sheet-viewer-060-zh.png" alt="Просмотр настоящего PDF">
+    </div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">УПРАВЛЕНИЕ</span>
+      <h2>Ноты по сборникам</h2>
+      <p>Встроенные 800 листов «Песни Возрождения», скачиваемые наборы и честные состояния
+         «Ноты пока не опубликованы» для сборников без открытых нот.</p>
+    </div>
+    <div class="shot"><img src="29-note-packs-060-ru.png" alt="Управление нотами"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">ПЕСНЯ</span>
+      <h2>Карточка песни</h2>
+      <p>Локализованные подписи и меню, текст на языке оригинала, скачивание нот, заметки,
+         история исполнений и сохранение тональности/темпа.</p>
+    </div>
+    <div class="shot"><img src="26-song-060-ru.png" alt="Карточка песни"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">СЦЕНА</span>
+      <h2>Режим сцены</h2>
+      <p>Полноэкранный чёрный фон для выступления, блокировка сна и автопрокрутка
+         с регулируемой скоростью.</p>
+    </div>
+    <div class="shot"><img src="27-stage-060-ru.png" alt="Режим сцены"></div>
+  </section>
+
+  <section>
+    <div class="text">
+      <span class="badge">ЕЩЁ</span>
+      <h2>Язык, обновления, ноты</h2>
+      <p>Выбор языка запоминается; ручная проверка обновлений и управление нотами.</p>
+    </div>
+    <div class="shots">
+      <img src="16-more-060-ru.png" alt="Настройки на русском">
+      <img src="19-more-060-zh.png" alt="Настройки на китайском">
+      <img src="28-settings-060-ru.png" alt="Проверка обновлений и версия 0.6.0">
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
