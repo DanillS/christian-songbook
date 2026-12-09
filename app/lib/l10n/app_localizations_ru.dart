@@ -314,7 +314,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get languageHint =>
-      'Интерфейс, названия сборников и поиск. Тексты песен остаются на языке оригинала.';
+      'Интерфейс, названия сборников и тексты песен. При смене языка меняются и тексты.';
 
   @override
   String get serverSection => 'Сервер';
@@ -894,4 +894,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get offlineVersion => 'офлайн-версия';
+
+  @override
+  String get machineTranslation => 'машинный перевод';
 }

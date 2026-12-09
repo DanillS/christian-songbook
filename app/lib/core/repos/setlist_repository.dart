@@ -5,9 +5,13 @@ import '../db/app_database.dart';
 import '../models/song.dart';
 
 class SetlistRepository {
-  SetlistRepository(this._database);
+  SetlistRepository(this._database, {this.locale = 'ru'});
 
   final AppDatabase _database;
+  final String locale;
+
+  String get _contentLocale =>
+      const {'ru', 'en', 'zh'}.contains(locale) ? locale : 'ru';
 
   Future<List<SetlistSummary>> all() async {
     final rows = _database.db.select('''
@@ -41,7 +45,12 @@ class SetlistRepository {
   Future<List<SetlistItem>> items(int collectionId) async {
     final rows = _database.db.select('''
       SELECT ci.song_id, ci.position,
-             COALESCE(ci.key_override, s.song_key) AS song_key, s.title,
+             COALESCE(ci.key_override, s.song_key) AS song_key,
+             COALESCE(
+               (SELECT tr.title FROM song_translation tr
+                 WHERE tr.song_id = s.number AND tr.locale = '$_contentLocale'),
+               s.title
+             ) AS title,
              (SELECT b.title FROM book b WHERE b.id = s.book_id) AS book_title
       FROM collection_item ci
       JOIN song s ON s.number = ci.song_id

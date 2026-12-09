@@ -280,7 +280,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get languageChinese => '中文';
 
   @override
-  String get languageHint => '界面、诗歌集名称和搜索。歌词仍保持原文语言。';
+  String get languageHint => '界面、诗歌集名称和歌词。切换语言时歌词也会随之切换。';
 
   @override
   String get serverSection => '服务器';
@@ -849,4 +849,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get offlineVersion => '离线版';
+
+  @override
+  String get machineTranslation => '机器翻译';
 }

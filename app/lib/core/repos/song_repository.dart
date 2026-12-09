@@ -1,6 +1,7 @@
 /// Read/write access to songs, search and tags.
 library;
 
+import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -39,21 +40,39 @@ class _SongVector {
 }
 
 class SongRepository {
-  SongRepository(this._database, {QueryEncoder? queryEncoder})
-      : _queryEncoder = queryEncoder {
+  SongRepository(
+    this._database, {
+    this.locale = 'ru',
+    QueryEncoder? queryEncoder,
+  }) : _queryEncoder = queryEncoder {
     _database.db.execute(
       'CREATE TEMP TABLE IF NOT EXISTS q_terms (term TEXT PRIMARY KEY, w REAL NOT NULL)',
     );
   }
 
   final AppDatabase _database;
+
+  /// Interface language used for translated titles and lyrics.  Only the
+  /// locales that actually have a translation table are accepted.
+  final String locale;
   final QueryEncoder? _queryEncoder;
   List<_SongVector>? _songVectors;
 
   Database get _db => _database.db;
 
-  static const String _summaryColumns = '''
-    s.number, s.idx, s.title, s.song_key, s.tempo, s.chords,
+  static const Set<String> _contentLocales = {'ru', 'en', 'zh'};
+
+  String get _contentLocale =>
+      _contentLocales.contains(locale) ? locale : 'ru';
+
+  String get _summaryColumns => '''
+    s.number, s.idx,
+    COALESCE(
+      (SELECT tr.title FROM song_translation tr
+        WHERE tr.song_id = s.number AND tr.locale = '$_contentLocale'),
+      s.title
+    ) AS title,
+    s.song_key, s.tempo, s.chords,
     s.book_id AS book_id,
     (SELECT b.title FROM book b WHERE b.id = s.book_id) AS book_title,
     (SELECT GROUP_CONCAT(t.title, '|')
@@ -130,21 +149,51 @@ class SongRepository {
       'SELECT type, text FROM stanza WHERE song_id = ? ORDER BY position',
       [number],
     );
+    final originalStanzas = stanzaRows
+        .map((row) => Stanza(
+              type: row['type'] as String,
+              text: row['text'] as String,
+            ))
+        .toList();
+
+    var stanzas = originalStanzas;
+    var translated = false;
+    final language = songRow['language'] as String? ?? 'ru';
+    if (language != _contentLocale) {
+      final translationRows = _db.select(
+        'SELECT body FROM song_translation WHERE song_id = ? AND locale = ?',
+        [number, _contentLocale],
+      );
+      if (translationRows.isNotEmpty) {
+        try {
+          final decoded =
+              jsonDecode(translationRows.first['body'] as String) as List;
+          if (decoded.length == originalStanzas.length) {
+            stanzas = [
+              for (var i = 0; i < originalStanzas.length; i++)
+                Stanza(
+                  type: originalStanzas[i].type,
+                  text: decoded[i].toString(),
+                ),
+            ];
+            translated = true;
+          }
+        } on Object {
+          // A malformed translation must never hide the original lyrics.
+        }
+      }
+    }
 
     return SongDetail(
       summary: summaryRow,
-      stanzas: stanzaRows
-          .map((row) => Stanza(
-                type: row['type'] as String,
-                text: row['text'] as String,
-              ))
-          .toList(),
+      stanzas: stanzas,
       chords: parseChords(songRow['chords'] as String?),
       meter: songRow['meter'] as String? ?? '4/4',
-      language: songRow['language'] as String? ?? 'ru',
+      language: language,
       audioAsset: songRow['audio'] as String?,
       sheetAsset: songRow['sheet'] as String?,
       credit: songRow['credit'] as String?,
+      translated: translated,
     );
   }
 

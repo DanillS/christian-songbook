@@ -29,6 +29,10 @@ app/ios/Flutter/Flutter.podspec
 app/ios/Flutter/ephemeral/
 app/ios/Runner/GeneratedPluginRegistrant.*
 
+# SQLite transient files
+*.sqlite-wal
+*.sqlite-shm
+
 # Python
 __pycache__/
 *.py[cod]

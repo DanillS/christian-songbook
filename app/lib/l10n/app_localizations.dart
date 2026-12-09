@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @languageHint.
   ///
   /// In ru, this message translates to:
-  /// **'Интерфейс, названия сборников и поиск. Тексты песен остаются на языке оригинала.'**
+  /// **'Интерфейс, названия сборников и тексты песен. При смене языка меняются и тексты.'**
   String get languageHint;
 
   /// No description provided for @serverSection.
@@ -1623,6 +1623,12 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'офлайн-версия'**
   String get offlineVersion;
+
+  /// No description provided for @machineTranslation.
+  ///
+  /// In ru, this message translates to:
+  /// **'машинный перевод'**
+  String get machineTranslation;
 }
 
 class _AppLocalizationsDelegate

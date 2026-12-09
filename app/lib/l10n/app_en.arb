@@ -134,7 +134,7 @@
   "languageRussian": "Русский",
   "languageEnglish": "English",
   "languageChinese": "中文",
-  "languageHint": "Interface, songbook titles and search. Lyrics stay in their original language.",
+  "languageHint": "Interface, songbook titles and lyrics. Changing the language also switches the song texts.",
   "serverSection": "Server",
   "serverDescription": "The app works offline. The server is only needed to sync favorites and setlists and to send submissions to an editor.",
   "apiAddress": "API address",
@@ -482,5 +482,6 @@
   "shareSong": "Share lyrics",
   "saveSongSettings": "Save key and tempo",
   "chordsLabel": "Chords",
-  "offlineVersion": "offline edition"
+  "offlineVersion": "offline edition",
+  "machineTranslation": "machine translation"
 }

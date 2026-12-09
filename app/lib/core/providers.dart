@@ -24,19 +24,40 @@ export '../core/api/server_session.dart'
 final databaseProvider =
     Provider<AppDatabase>((ref) => throw UnimplementedError());
 
+/// Language used for translated song titles and lyrics (ru/en/zh).
+/// Changing the interface language rebuilds every repository so lists and the
+/// open song screen switch language immediately.
+final contentLocaleProvider = Provider<String>((ref) {
+  final selected = ref.watch(localeControllerProvider)?.languageCode;
+  final code = selected ??
+      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  return switch (code) {
+    'en' => 'en',
+    'zh' => 'zh',
+    _ => 'ru',
+  };
+});
+
 final songRepositoryProvider = Provider<SongRepository>(
   (ref) => SongRepository(
     ref.watch(databaseProvider),
+    locale: ref.watch(contentLocaleProvider),
     queryEncoder: EmbeddingService.instance,
   ),
 );
 
 final favoriteRepositoryProvider = Provider<FavoriteRepository>(
-  (ref) => FavoriteRepository(ref.watch(databaseProvider)),
+  (ref) => FavoriteRepository(
+    ref.watch(databaseProvider),
+    locale: ref.watch(contentLocaleProvider),
+  ),
 );
 
 final activityRepositoryProvider = Provider<ActivityRepository>(
-  (ref) => ActivityRepository(ref.watch(databaseProvider)),
+  (ref) => ActivityRepository(
+    ref.watch(databaseProvider),
+    locale: ref.watch(contentLocaleProvider),
+  ),
 );
 
 final notePackServiceProvider = Provider<NotePackService>(
@@ -52,7 +73,10 @@ final appVersionProvider = FutureProvider<String>(
 );
 
 final setlistRepositoryProvider = Provider<SetlistRepository>(
-  (ref) => SetlistRepository(ref.watch(databaseProvider)),
+  (ref) => SetlistRepository(
+    ref.watch(databaseProvider),
+    locale: ref.watch(contentLocaleProvider),
+  ),
 );
 
 final submissionRepositoryProvider = Provider<SubmissionRepository>(

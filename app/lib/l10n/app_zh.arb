@@ -134,7 +134,7 @@
   "languageRussian": "Русский",
   "languageEnglish": "English",
   "languageChinese": "中文",
-  "languageHint": "界面、诗歌集名称和搜索。歌词仍保持原文语言。",
+  "languageHint": "界面、诗歌集名称和歌词。切换语言时歌词也会随之切换。",
   "serverSection": "服务器",
   "serverDescription": "应用可离线使用。服务器仅用于同步收藏和歌单，以及向编辑提交内容。",
   "apiAddress": "API 地址",
@@ -482,5 +482,6 @@
   "shareSong": "分享歌词",
   "saveSongSettings": "保存调性与速度",
   "chordsLabel": "和弦",
-  "offlineVersion": "离线版"
+  "offlineVersion": "离线版",
+  "machineTranslation": "机器翻译"
 }

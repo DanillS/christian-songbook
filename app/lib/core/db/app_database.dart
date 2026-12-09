@@ -173,6 +173,12 @@ class AppDatabase {
             "WHERE type = 'table' AND name = 'book'",
           )
           .isNotEmpty;
+      final seedHasTranslations = db
+          .select(
+            "SELECT 1 FROM content_seed.sqlite_master "
+            "WHERE type = 'table' AND name = 'song_translation'",
+          )
+          .isNotEmpty;
 
       db.execute('BEGIN IMMEDIATE');
       try {
@@ -181,6 +187,7 @@ class AppDatabase {
           'song_tag',
           'song_term',
           'song_norm',
+          'song_translation',
           'stanza',
           'song_fts',
           'song',
@@ -231,6 +238,13 @@ class AppDatabase {
           'INSERT INTO stanza(song_id, position, type, text) '
           'SELECT song_id, position, type, text FROM content_seed.stanza',
         );
+        if (seedHasTranslations) {
+          db.execute(
+            'INSERT INTO song_translation(song_id, locale, title, body, engine, updated_at) '
+            'SELECT song_id, locale, title, body, engine, updated_at '
+            'FROM content_seed.song_translation',
+          );
+        }
         db.execute(
             'INSERT INTO tag(id, slug, title) SELECT id, slug, title FROM content_seed.tag');
         db.execute(

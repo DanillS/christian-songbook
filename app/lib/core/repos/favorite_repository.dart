@@ -5,13 +5,23 @@ import '../db/app_database.dart';
 import '../models/song.dart';
 
 class FavoriteRepository {
-  FavoriteRepository(this._database);
+  FavoriteRepository(this._database, {this.locale = 'ru'});
 
   final AppDatabase _database;
+  final String locale;
+
+  String get _contentLocale =>
+      const {'ru', 'en', 'zh'}.contains(locale) ? locale : 'ru';
 
   Future<List<SongSummary>> list() async {
     final rows = _database.db.select('''
-      SELECT s.number, s.idx, s.title, s.song_key, s.tempo,
+      SELECT s.number, s.idx,
+             COALESCE(
+               (SELECT tr.title FROM song_translation tr
+                 WHERE tr.song_id = s.number AND tr.locale = '$_contentLocale'),
+               s.title
+             ) AS title,
+             s.song_key, s.tempo,
              s.book_id AS book_id,
              (SELECT b.title FROM book b WHERE b.id = s.book_id) AS book_title,
              (SELECT GROUP_CONCAT(t.title, '|')

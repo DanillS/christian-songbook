@@ -306,7 +306,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageHint =>
-      'Interface, songbook titles and search. Lyrics stay in their original language.';
+      'Interface, songbook titles and lyrics. Changing the language also switches the song texts.';
 
   @override
   String get serverSection => 'Server';
@@ -887,4 +887,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineVersion => 'offline edition';
+
+  @override
+  String get machineTranslation => 'machine translation';
 }

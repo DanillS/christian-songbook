@@ -528,6 +528,23 @@ class _SongScreenState extends ConsumerState<SongScreen> {
               height: 1.2,
             ),
           ),
+          if (song.translated) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Icon(
+                  Icons.translate,
+                  size: 14,
+                  color: muted,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  l10n.machineTranslation,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+              ],
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             song.summary.tags

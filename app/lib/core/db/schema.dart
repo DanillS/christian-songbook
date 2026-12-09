@@ -52,6 +52,21 @@ const List<String> kContentSchema = [
   )
   ''',
   '''
+  CREATE TABLE IF NOT EXISTS song_translation (
+    song_id    INTEGER NOT NULL REFERENCES song(id) ON DELETE CASCADE,
+    locale     TEXT    NOT NULL,
+    title      TEXT    NOT NULL,
+    body       TEXT    NOT NULL,
+    engine     TEXT    NOT NULL DEFAULT 'google',
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (song_id, locale)
+  )
+  ''',
+  '''
+  CREATE INDEX IF NOT EXISTS song_translation_locale_idx
+    ON song_translation(locale, song_id)
+  ''',
+  '''
   CREATE TABLE IF NOT EXISTS tag (
     id    INTEGER PRIMARY KEY AUTOINCREMENT,
     slug  TEXT NOT NULL UNIQUE,
