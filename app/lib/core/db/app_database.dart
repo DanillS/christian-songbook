@@ -41,17 +41,30 @@ class AppDatabase {
       await _copySeed(file);
     }
 
-    var database = _openOrNull(file);
+    AppDatabase? database;
+    Object? openError;
+    try {
+      database = openFile(file);
+    } on Object catch (error) {
+      openError = error;
+    }
+
     if (database == null) {
-      // The database file exists but cannot be opened.  That happens when a
-      // previous copy of the seed was interrupted (phone switched off or out of
-      // storage).  Replace it with a clean copy instead of failing forever.
+      // The database file exists but cannot be opened.  Only replace it when it
+      // is structurally broken (an interrupted copy); a transient I/O or
+      // out-of-space error must not destroy the user's favourites and notes.
+      if (!freshInstall && !_isCorruption(openError)) {
+        throw openError!;
+      }
       await _deleteQuietly(file);
       await _copySeed(file);
       freshInstall = true;
-      database = _openOrNull(file);
-      if (database == null) {
-        throw StateError('Cannot open the songbook database at ${file.path}');
+      try {
+        database = openFile(file);
+      } on Object catch (error) {
+        throw StateError(
+          'Cannot open the songbook database at ${file.path}: $error',
+        );
       }
     } else if (!freshInstall && !isUsable(database.db)) {
       // Same idea for a file that opens but is truncated/malformed.
@@ -59,9 +72,12 @@ class AppDatabase {
       await _deleteQuietly(file);
       await _copySeed(file);
       freshInstall = true;
-      database = _openOrNull(file);
-      if (database == null) {
-        throw StateError('Cannot open the songbook database at ${file.path}');
+      try {
+        database = openFile(file);
+      } on Object catch (error) {
+        throw StateError(
+          'Cannot open the songbook database at ${file.path}: $error',
+        );
       }
     }
 
@@ -157,12 +173,15 @@ class AppDatabase {
     }
   }
 
-  static AppDatabase? _openOrNull(File file) {
-    try {
-      return openFile(file);
-    } on Object {
-      return null;
-    }
+  /// True when SQLite says the file itself is broken (as opposed to a disk
+  /// that is full, read-only or temporarily unavailable).
+  static bool _isCorruption(Object? error) {
+    if (error is! SqliteException) return false;
+    final message = error.message.toLowerCase();
+    return message.contains('not a database') ||
+        message.contains('malformed') ||
+        message.contains('encrypted') ||
+        message.contains('no such table');
   }
 
   /// Cheap sanity check used to spot a truncated or malformed database file.
@@ -176,8 +195,12 @@ class AppDatabase {
       final stanzas =
           db.select('SELECT COUNT(*) AS c FROM stanza').first['c'] as int;
       return songs > 0 && stanzas > 0;
+    } on SqliteException catch (error) {
+      // Do not throw away a readable database just because the probe hit a
+      // transient I/O error; only a broken file is restored from the seed.
+      return !_isCorruption(error);
     } on Object {
-      return false;
+      return true;
     }
   }
 
