@@ -135,6 +135,37 @@ class BuildTests(unittest.TestCase):
             finally:
                 conn.close()
 
+    def test_rebuild_keeps_generated_translations(self) -> None:
+        """`song_translation` is written by tools/translate_songs.py, so a
+        rebuild of the same output directory must not silently drop it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = load_catalog(_write_catalog(root, _catalog([_song(1, "Свет утра")])))
+            db_path = build_seed(catalog, root / "seed")
+
+            conn = sqlite3.connect(db_path)
+            try:
+                conn.execute(
+                    "INSERT INTO song_translation"
+                    "(song_id, locale, title, body, engine, updated_at)"
+                    " VALUES (1, 'en', 'Morning light', ?, 'test', 0)",
+                    (json.dumps(["Morning light"]),),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+
+            build_seed(catalog, root / "seed")
+
+            conn = sqlite3.connect(db_path)
+            try:
+                rows = conn.execute(
+                    "SELECT song_id, locale, title FROM song_translation"
+                ).fetchall()
+            finally:
+                conn.close()
+            self.assertEqual(rows, [(1, "en", "Morning light")])
+
     def test_manifest_is_content_addressed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

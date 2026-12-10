@@ -81,6 +81,12 @@ void main() {
 
   test('a failed refresh keeps the old content and surfaces the real error',
       () {
+    final beforeSongs =
+        database.db.select('SELECT COUNT(*) AS c FROM song').first['c'] as int;
+    final beforeTranslations = database.db
+        .select('SELECT COUNT(*) AS c FROM song_translation')
+        .first['c'] as int;
+
     final badSeed = File('${tempDir.path}/bad_seed.sqlite');
     final bad = sqlite3.open(badSeed.path);
     bad.execute('CREATE TABLE book(id INTEGER PRIMARY KEY, title TEXT)');
@@ -94,13 +100,13 @@ void main() {
     // The transaction was rolled back and the previous catalog is intact.
     expect(
       database.db.select('SELECT COUNT(*) AS c FROM song').first['c'],
-      5152,
+      beforeSongs,
     );
     expect(
       database.db
           .select('SELECT COUNT(*) AS c FROM song_translation')
           .first['c'],
-      12598,
+      beforeTranslations,
     );
   });
 

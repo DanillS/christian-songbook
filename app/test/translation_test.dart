@@ -13,12 +13,25 @@ void main() {
     final seed = File('assets/seed/songs.sqlite');
     expect(seed.existsSync(), isTrue, reason: 'run content_cli build first');
     tempDir = Directory.systemTemp.createTempSync('songbook_translation_test_');
-    database = AppDatabase.openFile(seed.copySync('${tempDir.path}/app.sqlite'));
+    database =
+        AppDatabase.openFile(seed.copySync('${tempDir.path}/app.sqlite'));
   });
 
   tearDown(() {
     database.close();
     tempDir.deleteSync(recursive: true);
+  });
+
+  test('shipped seed contains offline translations', () {
+    final rows = database.db.select(
+      'SELECT locale, COUNT(*) AS c FROM song_translation GROUP BY locale',
+    );
+    final counts = {
+      for (final row in rows) row['locale'] as String: row['c'] as int,
+    };
+    expect(counts['en'], greaterThanOrEqualTo(5000));
+    expect(counts['ru'], greaterThanOrEqualTo(2000));
+    expect(counts['zh'], greaterThanOrEqualTo(5000));
   });
 
   test('interface locale switches title and lyrics', () async {
