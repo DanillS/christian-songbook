@@ -2,8 +2,10 @@
 library;
 
 import 'dart:convert';
+import 'dart:developer' as developer;
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -31,12 +33,37 @@ class AppDatabase {
     await dir.create(recursive: true);
     final file = File(p.join(dir.path, _fileName));
 
-    if (!await file.exists()) {
-      final bytes = await _seedBytes();
-      await file.writeAsBytes(bytes, flush: true);
+    // A brand new install starts from the bundled seed, so its content is
+    // already current.  Copying and re-importing it again would need another
+    // 50+ MB of free space and add several seconds to the first launch.
+    var freshInstall = !await file.exists();
+    if (freshInstall) {
+      await _copySeed(file);
     }
 
-    final database = openFile(file);
+    var database = _openOrNull(file);
+    if (database == null) {
+      // The database file exists but cannot be opened.  That happens when a
+      // previous copy of the seed was interrupted (phone switched off or out of
+      // storage).  Replace it with a clean copy instead of failing forever.
+      await _deleteQuietly(file);
+      await _copySeed(file);
+      freshInstall = true;
+      database = _openOrNull(file);
+      if (database == null) {
+        throw StateError('Cannot open the songbook database at ${file.path}');
+      }
+    } else if (!freshInstall && !isUsable(database.db)) {
+      // Same idea for a file that opens but is truncated/malformed.
+      database.close();
+      await _deleteQuietly(file);
+      await _copySeed(file);
+      freshInstall = true;
+      database = _openOrNull(file);
+      if (database == null) {
+        throw StateError('Cannot open the songbook database at ${file.path}');
+      }
+    }
 
     String? version;
     try {
@@ -51,16 +78,47 @@ class AppDatabase {
     if (version != null &&
         version.isNotEmpty &&
         database.meta('content_version') != version) {
-      final seedFile = File(p.join(dir.path, 'seed_$version.sqlite'));
-      if (!await seedFile.exists()) {
-        await seedFile.writeAsBytes(await _seedBytes(), flush: true);
+      if (freshInstall) {
+        // The database we just copied is exactly the shipped seed.
+        database._setMeta('content_version', version);
+      } else {
+        final seedFile = File(p.join(dir.path, 'seed_$version.sqlite'));
+        try {
+          if (!await seedFile.exists()) {
+            await seedFile.writeAsBytes(await _seedBytes(), flush: true);
+          }
+          database.refreshContent(seedFile.path);
+          database._setMeta('content_version', version);
+          await _removeStaleSeedFiles(dir, keep: seedFile.path);
+        } on Object catch (error, stack) {
+          // Never block startup because a content update could not be applied
+          // (for example, when the phone is almost out of free space).  The
+          // previous content stays usable and the update is retried next time.
+          developer.log(
+            'Content refresh failed; keeping previous content',
+            name: 'songbook.database',
+            error: error,
+            stackTrace: stack,
+          );
+          debugPrint(
+            'songbook.database: content refresh to "$version" failed, '
+            'keeping previous content: $error',
+          );
+          await _deleteSeedFile(seedFile);
+          await _removeStaleSeedFiles(dir, keep: '');
+        }
       }
-      database.refreshContent(seedFile.path);
-      database._setMeta('content_version', version);
-      await _removeStaleSeedFiles(dir, keep: seedFile.path);
     }
 
     return database;
+  }
+
+  static Future<void> _deleteSeedFile(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } on FileSystemException {
+      // Best effort: a failed refresh must not break startup.
+    }
   }
 
   /// Removes seed copies from previous content versions.  They are only needed
@@ -87,12 +145,64 @@ class AppDatabase {
     return data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
   }
 
+  static Future<void> _copySeed(File file) async {
+    final bytes = await _seedBytes();
+    try {
+      await file.writeAsBytes(bytes, flush: true);
+    } on Object {
+      // A half-written database is worse than no database: drop it so the next
+      // launch starts from a clean copy.
+      await _deleteQuietly(file);
+      rethrow;
+    }
+  }
+
+  static AppDatabase? _openOrNull(File file) {
+    try {
+      return openFile(file);
+    } on Object {
+      return null;
+    }
+  }
+
+  /// Cheap sanity check used to spot a truncated or malformed database file.
+  /// The bundled seed always has songs and stanzas; an empty or unreadable
+  /// catalog means the file has to be restored.
+  @visibleForTesting
+  static bool isUsable(Database db) {
+    try {
+      final songs =
+          db.select('SELECT COUNT(*) AS c FROM song').first['c'] as int;
+      final stanzas =
+          db.select('SELECT COUNT(*) AS c FROM stanza').first['c'] as int;
+      return songs > 0 && stanzas > 0;
+    } on Object {
+      return false;
+    }
+  }
+
+  static Future<void> _deleteQuietly(File file) async {
+    for (final suffix in const ['', '-wal', '-shm']) {
+      try {
+        final target = File('${file.path}$suffix');
+        if (await target.exists()) await target.delete();
+      } on FileSystemException {
+        // Best effort: a failed refresh must not break startup.
+      }
+    }
+  }
+
   /// Opens an existing database file (used by tests and tools).
   static AppDatabase openFile(File file) {
     final db = sqlite3.open(file.path);
-    db.execute('PRAGMA foreign_keys = ON;');
-    db.execute('PRAGMA journal_mode = WAL;');
-    _prepare(db);
+    try {
+      db.execute('PRAGMA foreign_keys = ON;');
+      db.execute('PRAGMA journal_mode = WAL;');
+      _prepare(db);
+    } on Object {
+      db.dispose();
+      rethrow;
+    }
     return AppDatabase._(db, file.path);
   }
 
@@ -284,7 +394,16 @@ class AppDatabase {
 
         db.execute('COMMIT');
       } catch (_) {
-        db.execute('ROLLBACK');
+        // SQLite may have rolled the transaction back by itself (for example
+        // when the disk is full), in which case issuing ROLLBACK would throw a
+        // second, misleading "no transaction is active" error.
+        if (!db.autocommit) {
+          try {
+            db.execute('ROLLBACK');
+          } on Object {
+            // Keep the original failure.
+          }
+        }
         rethrow;
       }
     } finally {
