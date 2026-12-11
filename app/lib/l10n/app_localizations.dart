@@ -844,6 +844,126 @@ abstract class AppLocalizations {
   /// **'Скачать ноты сборника'**
   String get downloadNotes;
 
+  /// No description provided for @downloadSongNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать ноты песни'**
+  String get downloadSongNotes;
+
+  /// No description provided for @downloadWholePack.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачать весь сборник'**
+  String get downloadWholePack;
+
+  /// No description provided for @notesSongDownloading.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачиваем ноты песни…'**
+  String get notesSongDownloading;
+
+  /// No description provided for @notesSongReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноты песни доступны: {count}'**
+  String notesSongReady(int count);
+
+  /// No description provided for @notesSongAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Для этой песни скачано листов: {count}'**
+  String notesSongAvailable(int count);
+
+  /// No description provided for @noteImportTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноты по ссылке'**
+  String get noteImportTitle;
+
+  /// No description provided for @noteImportHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Откройте страницу с нотами (например, noty-bratstvo.org), скопируйте её адрес и вставьте сюда. Все PDF со страницы сохранятся на устройстве и будут доступны офлайн.'**
+  String get noteImportHint;
+
+  /// No description provided for @noteImportField.
+  ///
+  /// In ru, this message translates to:
+  /// **'Адрес страницы или PDF'**
+  String get noteImportField;
+
+  /// No description provided for @noteImportAction.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировать'**
+  String get noteImportAction;
+
+  /// No description provided for @noteImporting.
+  ///
+  /// In ru, this message translates to:
+  /// **'Скачиваем ноты…'**
+  String get noteImporting;
+
+  /// No description provided for @noteImportReady.
+  ///
+  /// In ru, this message translates to:
+  /// **'Импортировано листов: {count}'**
+  String noteImportReady(int count);
+
+  /// No description provided for @noteImportAvailable.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свои ноты: {count}'**
+  String noteImportAvailable(int count);
+
+  /// No description provided for @noteImportRemove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить свои ноты'**
+  String get noteImportRemove;
+
+  /// No description provided for @noteImportRemoved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Свои ноты удалены'**
+  String get noteImportRemoved;
+
+  /// No description provided for @noteImportInvalidUrl.
+  ///
+  /// In ru, this message translates to:
+  /// **'Введите полный адрес страницы или PDF-файла.'**
+  String get noteImportInvalidUrl;
+
+  /// No description provided for @noteImportNoPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'На этой странице не найдено PDF. Откройте страницу с нотами и скопируйте её адрес.'**
+  String get noteImportNoPdf;
+
+  /// No description provided for @noteImportTooMany.
+  ///
+  /// In ru, this message translates to:
+  /// **'На странице слишком много файлов. Вставьте ссылку на конкретную песню.'**
+  String get noteImportTooMany;
+
+  /// No description provided for @noteImportNotPdf.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ссылка ведёт не на PDF-файл.'**
+  String get noteImportNotPdf;
+
+  /// No description provided for @noteImportHttp.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сервер ответил ошибкой {code}. Попробуйте позже.'**
+  String noteImportHttp(String code);
+
+  /// No description provided for @noteImportError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось скачать ноты: {error}'**
+  String noteImportError(String error);
+
   /// No description provided for @notesUnavailable.
   ///
   /// In ru, this message translates to:
@@ -861,6 +981,18 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Скачиваем ноты…'**
   String get notesDownloading;
+
+  /// No description provided for @notesChecksumError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Файл нот скачался с ошибкой. Проверьте интернет и попробуйте снова.'**
+  String get notesChecksumError;
+
+  /// No description provided for @notesManageForSong.
+  ///
+  /// In ru, this message translates to:
+  /// **'Ноты песни'**
+  String get notesManageForSong;
 
   /// No description provided for @notesReady.
   ///

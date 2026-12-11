@@ -13,6 +13,7 @@ import '../core/repos/setlist_repository.dart';
 import '../core/repos/song_repository.dart';
 import '../core/repos/submission_repository.dart';
 import '../core/search/embedding_model.dart';
+import '../core/services/note_import_service.dart';
 import '../core/services/note_pack_service.dart';
 import '../core/services/update_service.dart';
 import '../core/sync/sync_service.dart';
@@ -41,6 +42,10 @@ final activityRepositoryProvider = Provider<ActivityRepository>(
 
 final notePackServiceProvider = Provider<NotePackService>(
   (ref) => NotePackService(ref.watch(databaseProvider)),
+);
+
+final noteImportServiceProvider = Provider<NoteImportService>(
+  (ref) => NoteImportService(ref.watch(notePackServiceProvider)),
 );
 
 final updateServiceProvider = Provider<UpdateService>(
@@ -130,6 +135,12 @@ final downloadedNotesProvider =
 final notePackInfoProvider =
     FutureProvider.family<NotePackInfo?, String>((ref, prefix) {
   return ref.watch(notePackServiceProvider).info(prefix);
+});
+
+/// Scores imported by the user from a link, cached on the device.
+final customNotesProvider =
+    FutureProvider.family<List<SheetNote>, int>((ref, songNumber) {
+  return ref.watch(notePackServiceProvider).customNotes(songNumber);
 });
 
 final setlistsProvider = FutureProvider<List<SetlistSummary>>(

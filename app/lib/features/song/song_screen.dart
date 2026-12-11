@@ -73,57 +73,24 @@ class _SongScreenState extends ConsumerState<SongScreen> {
 
   List<SheetNote> _combineNotes(
     SongDetail song,
+    List<SheetNote> imported,
     List<SheetNote> downloaded,
   ) {
     return [
       if (song.sheetAsset != null)
         SheetNote(title: context.l10n.notesChip, asset: song.sheetAsset),
+      ...imported,
       ...downloaded,
     ];
   }
 
-  Future<void> _openNote(SheetNote note, String title) async {
+  Future<void> _openNotes(SongDetail song, List<SheetNote> notes) async {
+    if (notes.isEmpty) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SheetViewerScreen(
-          asset: note.asset,
-          filePath: note.filePath,
-          title: title,
-        ),
-      ),
-    );
-  }
-
-  Future<void> _openNotes(SongDetail song, List<SheetNote> notes) async {
-    if (notes.isEmpty) return;
-    if (notes.length == 1) {
-      await _openNote(notes.first, song.title);
-      return;
-    }
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                context.l10n.notesSheetTitle(song.title),
-                style: Theme.of(sheetContext).textTheme.titleMedium,
-              ),
-            ),
-            for (final note in notes)
-              ListTile(
-                leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: Text(note.title),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  _openNote(note, '${song.title} · ${note.title}');
-                },
-              ),
-          ],
+          notes: notes,
+          title: song.title,
         ),
       ),
     );
@@ -142,6 +109,9 @@ class _SongScreenState extends ConsumerState<SongScreen> {
           song.summary.bookTitle ?? '',
           locale,
         ),
+        idx: song.summary.idx,
+        songTitle: song.title,
+        songNumber: widget.songNumber,
       ),
     );
     ref.invalidate(downloadedNotesProvider);
@@ -347,6 +317,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     final muted = _stage ? Colors.white70 : theme.colorScheme.onSurfaceVariant;
     final notes = _combineNotes(
       song,
+      ref.watch(customNotesProvider(widget.songNumber)).valueOrNull ?? const [],
       ref
               .watch(
                 downloadedNotesProvider(
@@ -449,11 +420,10 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                   value: 'sheet',
                   child: Text(l10n.openNotes),
                 ),
-              if (packInfo?.isDownloadable == true || packInfo?.bundled == true)
-                PopupMenuItem(
-                  value: 'notePack',
-                  child: Text(l10n.downloadNotes),
-                ),
+              PopupMenuItem(
+                value: 'notePack',
+                child: Text(l10n.notesManageForSong),
+              ),
               const PopupMenuDivider(),
               PopupMenuItem(
                 value: 'stage',
@@ -574,7 +544,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                 else if (packInfo?.isDownloadable == true)
                   ActionChip(
                     avatar: const Icon(Icons.download, size: 16),
-                    label: Text(l10n.downloadNotes),
+                    label: Text(l10n.downloadSongNotes),
                     onPressed: () => _openNotePack(song),
                   )
                 else if (packInfo?.bundled != true)

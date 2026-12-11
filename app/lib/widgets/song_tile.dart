@@ -28,6 +28,11 @@ class SongTile extends StatelessWidget {
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).languageCode;
     final bookTitle = _bookTitle(locale);
+    final subtitle = [
+      if (showBook && bookTitle != null) bookTitle,
+      if (song.tags.isNotEmpty)
+        song.tags.take(2).map((tag) => localizedTag(tag, locale)).join(' · '),
+    ];
     return ListTile(
       onTap: () => context.push('/song/${song.number}'),
       leading: Container(
@@ -52,19 +57,16 @@ class SongTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.titleMedium,
       ),
-      subtitle: Text(
-        [
-          if (showBook && bookTitle != null) bookTitle,
-          if (song.tags.isNotEmpty)
-            song.tags.take(2).map((tag) => localizedTag(tag, locale)).join(' · '),
-          '${song.key} · ${song.tempo} bpm',
-        ].join('  ·  '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
-      ),
+      subtitle: subtitle.isEmpty
+          ? null
+          : Text(
+              subtitle.join('  ·  '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
       trailing: song.isFavorite
           ? Icon(Icons.favorite, size: 20, color: theme.colorScheme.primary)
           : (showScore && song.score != null

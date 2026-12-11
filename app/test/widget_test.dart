@@ -24,6 +24,8 @@ void main() {
     expect(find.text('7'), findsOneWidget);
     expect(find.text('Дом Отца'), findsOneWidget);
     expect(find.textContaining('небо'), findsOneWidget);
+    expect(find.textContaining('bpm'), findsNothing);
+    expect(find.textContaining('F ·'), findsNothing);
     expect(find.byIcon(Icons.favorite), findsOneWidget);
   });
 

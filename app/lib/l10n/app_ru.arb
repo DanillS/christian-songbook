@@ -250,9 +250,73 @@
     }
   },
   "downloadNotes": "Скачать ноты сборника",
+  "downloadSongNotes": "Скачать ноты песни",
+  "downloadWholePack": "Скачать весь сборник",
+  "notesSongDownloading": "Скачиваем ноты песни…",
+  "notesSongReady": "Ноты песни доступны: {count}",
+  "@notesSongReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notesSongAvailable": "Для этой песни скачано листов: {count}",
+  "@notesSongAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteImportTitle": "Ноты по ссылке",
+  "noteImportHint": "Откройте страницу с нотами (например, noty-bratstvo.org), скопируйте её адрес и вставьте сюда. Все PDF со страницы сохранятся на устройстве и будут доступны офлайн.",
+  "noteImportField": "Адрес страницы или PDF",
+  "noteImportAction": "Импортировать",
+  "noteImporting": "Скачиваем ноты…",
+  "noteImportReady": "Импортировано листов: {count}",
+  "@noteImportReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteImportAvailable": "Свои ноты: {count}",
+  "@noteImportAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteImportRemove": "Удалить свои ноты",
+  "noteImportRemoved": "Свои ноты удалены",
+  "noteImportInvalidUrl": "Введите полный адрес страницы или PDF-файла.",
+  "noteImportNoPdf": "На этой странице не найдено PDF. Откройте страницу с нотами и скопируйте её адрес.",
+  "noteImportTooMany": "На странице слишком много файлов. Вставьте ссылку на конкретную песню.",
+  "noteImportNotPdf": "Ссылка ведёт не на PDF-файл.",
+  "noteImportHttp": "Сервер ответил ошибкой {code}. Попробуйте позже.",
+  "@noteImportHttp": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "noteImportError": "Не удалось скачать ноты: {error}",
+  "@noteImportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "notesUnavailable": "Ноты пока не опубликованы",
   "notesUnavailableBody": "Для этого сборника редакция ещё не подготовила набор нот. Тексты и поиск работают офлайн.",
   "notesDownloading": "Скачиваем ноты…",
+  "notesChecksumError": "Файл нот скачался с ошибкой. Проверьте интернет и попробуйте снова.",
+  "notesManageForSong": "Ноты песни",
   "notesReady": "Ноты доступны: {count}",
   "@notesReady": {
     "placeholders": {

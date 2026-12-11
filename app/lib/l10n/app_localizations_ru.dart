@@ -455,6 +455,82 @@ class AppLocalizationsRu extends AppLocalizations {
   String get downloadNotes => 'Скачать ноты сборника';
 
   @override
+  String get downloadSongNotes => 'Скачать ноты песни';
+
+  @override
+  String get downloadWholePack => 'Скачать весь сборник';
+
+  @override
+  String get notesSongDownloading => 'Скачиваем ноты песни…';
+
+  @override
+  String notesSongReady(int count) {
+    return 'Ноты песни доступны: $count';
+  }
+
+  @override
+  String notesSongAvailable(int count) {
+    return 'Для этой песни скачано листов: $count';
+  }
+
+  @override
+  String get noteImportTitle => 'Ноты по ссылке';
+
+  @override
+  String get noteImportHint =>
+      'Откройте страницу с нотами (например, noty-bratstvo.org), скопируйте её адрес и вставьте сюда. Все PDF со страницы сохранятся на устройстве и будут доступны офлайн.';
+
+  @override
+  String get noteImportField => 'Адрес страницы или PDF';
+
+  @override
+  String get noteImportAction => 'Импортировать';
+
+  @override
+  String get noteImporting => 'Скачиваем ноты…';
+
+  @override
+  String noteImportReady(int count) {
+    return 'Импортировано листов: $count';
+  }
+
+  @override
+  String noteImportAvailable(int count) {
+    return 'Свои ноты: $count';
+  }
+
+  @override
+  String get noteImportRemove => 'Удалить свои ноты';
+
+  @override
+  String get noteImportRemoved => 'Свои ноты удалены';
+
+  @override
+  String get noteImportInvalidUrl =>
+      'Введите полный адрес страницы или PDF-файла.';
+
+  @override
+  String get noteImportNoPdf =>
+      'На этой странице не найдено PDF. Откройте страницу с нотами и скопируйте её адрес.';
+
+  @override
+  String get noteImportTooMany =>
+      'На странице слишком много файлов. Вставьте ссылку на конкретную песню.';
+
+  @override
+  String get noteImportNotPdf => 'Ссылка ведёт не на PDF-файл.';
+
+  @override
+  String noteImportHttp(String code) {
+    return 'Сервер ответил ошибкой $code. Попробуйте позже.';
+  }
+
+  @override
+  String noteImportError(String error) {
+    return 'Не удалось скачать ноты: $error';
+  }
+
+  @override
   String get notesUnavailable => 'Ноты пока не опубликованы';
 
   @override
@@ -463,6 +539,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get notesDownloading => 'Скачиваем ноты…';
+
+  @override
+  String get notesChecksumError =>
+      'Файл нот скачался с ошибкой. Проверьте интернет и попробуйте снова.';
+
+  @override
+  String get notesManageForSong => 'Ноты песни';
 
   @override
   String notesReady(int count) {

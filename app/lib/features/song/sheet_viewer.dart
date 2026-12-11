@@ -1,28 +1,26 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:printing/printing.dart';
 
+import '../../core/models/song.dart';
 import '../../l10n/l10n.dart';
+import 'sheet_merger.dart';
 
-/// Shows a score PDF with zoom, print and share actions.
+/// Shows one or more score PDFs as a single continuous document.
 ///
-/// [asset] is used for the 800 sheets bundled in the APK; [filePath] points to
-/// a PDF extracted from an optional note pack.  Both work offline.
+/// Every source works offline: the 800 sheets bundled in the APK, files
+/// extracted from a downloaded pack, and sheets imported from a link.
 class SheetViewerScreen extends StatefulWidget {
   const SheetViewerScreen({
     super.key,
     required this.title,
-    this.asset,
-    this.filePath,
-  }) : assert(asset != null || filePath != null);
+    required this.notes,
+  });
 
-  final String? asset;
-  final String? filePath;
   final String title;
+  final List<SheetNote> notes;
 
   @override
   State<SheetViewerScreen> createState() => _SheetViewerScreenState();
@@ -33,14 +31,7 @@ class _SheetViewerScreenState extends State<SheetViewerScreen> {
   Uint8List? _bytes;
 
   Future<Uint8List> _load() async {
-    final Uint8List bytes;
-    if (widget.asset != null) {
-      final data = await rootBundle.load(widget.asset!);
-      bytes =
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    } else {
-      bytes = await File(widget.filePath!).readAsBytes();
-    }
+    final bytes = await SheetMerger.load(widget.notes);
     _bytes = bytes;
     return bytes;
   }
