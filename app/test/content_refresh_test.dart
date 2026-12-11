@@ -62,8 +62,8 @@ void main() {
 
     final songs = SongRepository(database);
     final all = await songs.all();
-    expect(all.length, 5152);
-    expect((await songs.books()).length, 13);
+    expect(all.length, 2858);
+    expect((await songs.books()).length, 7);
 
     final imported = await songs.detail(11);
     expect(imported!.sheetAsset, 'assets/sheets/PV-001.pdf');
@@ -77,15 +77,17 @@ void main() {
 
     expect(await favorites.isFavorite(11), isTrue);
     expect(await favorites.isFavorite(4), isFalse);
+
+    final backup = File('${database.path}.removed-user-data.json');
+    expect(backup.existsSync(), isTrue);
+    expect(backup.readAsStringSync(), contains('"favorite"'));
+    expect(backup.readAsStringSync(), contains('"song_id":4'));
   });
 
   test('a failed refresh keeps the old content and surfaces the real error',
       () {
     final beforeSongs =
         database.db.select('SELECT COUNT(*) AS c FROM song').first['c'] as int;
-    final beforeTranslations = database.db
-        .select('SELECT COUNT(*) AS c FROM song_translation')
-        .first['c'] as int;
 
     final badSeed = File('${tempDir.path}/bad_seed.sqlite');
     final bad = sqlite3.open(badSeed.path);
@@ -101,12 +103,6 @@ void main() {
     expect(
       database.db.select('SELECT COUNT(*) AS c FROM song').first['c'],
       beforeSongs,
-    );
-    expect(
-      database.db
-          .select('SELECT COUNT(*) AS c FROM song_translation')
-          .first['c'],
-      beforeTranslations,
     );
   });
 
@@ -125,6 +121,6 @@ void main() {
     final vectors = database.db
         .select('SELECT COUNT(*) AS c FROM song_embedding')
         .first['c'] as int;
-    expect(vectors, 5152);
+    expect(vectors, 2858);
   });
 }

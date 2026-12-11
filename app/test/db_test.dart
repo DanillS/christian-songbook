@@ -31,7 +31,7 @@ void main() {
 
   test('catalog is readable offline', () async {
     final all = await songs.all();
-    expect(all.length, 5152);
+    expect(all.length, 2858);
     expect(all.first.number, 11);
     expect(all.first.idx, 'PV-001');
     expect(all.first.title, isNotEmpty);
@@ -39,9 +39,9 @@ void main() {
 
   test('library exposes all hymn books and scopes songs by book', () async {
     final books = await songs.books();
-    expect(books.length, 13);
+    expect(books.length, 7);
     expect(books.first.title, 'Песнь Возрождения');
-    expect(books.map((book) => book.songCount).reduce((a, b) => a + b), 5152);
+    expect(books.map((book) => book.songCount).reduce((a, b) => a + b), 2858);
 
     final second = await songs.all(bookId: 2);
     expect(second.length, 370);

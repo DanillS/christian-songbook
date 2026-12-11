@@ -29,7 +29,8 @@ void main() {
     seed = File('assets/seed/songs.sqlite');
     expect(seed.existsSync(), isTrue, reason: 'run content_cli build first');
     tempDir = Directory.systemTemp.createTempSync('songbook_semantic_test_');
-    database = AppDatabase.openFile(seed.copySync('${tempDir.path}/app.sqlite'));
+    database =
+        AppDatabase.openFile(seed.copySync('${tempDir.path}/app.sqlite'));
   });
 
   tearDown(() {
@@ -38,18 +39,20 @@ void main() {
   });
 
   Float32List vectorOf(int number) {
-    final row = database.db
-        .select('SELECT dim, vector FROM song_embedding WHERE song_id = ?', [number])
-        .first;
+    final row = database.db.select(
+        'SELECT dim, vector FROM song_embedding WHERE song_id = ?',
+        [number]).first;
     final vector = float32FromBlob(row['vector'] as Uint8List);
     expect(vector.length, row['dim']);
     return vector;
   }
 
   test('seed ships one dense vector per song', () {
-    final songs = database.db.select('SELECT COUNT(*) AS c FROM song').first['c'] as int;
-    final vectors =
-        database.db.select('SELECT COUNT(*) AS c FROM song_embedding').first['c'] as int;
+    final songs =
+        database.db.select('SELECT COUNT(*) AS c FROM song').first['c'] as int;
+    final vectors = database.db
+        .select('SELECT COUNT(*) AS c FROM song_embedding')
+        .first['c'] as int;
     expect(vectors, songs);
     expect(vectorOf(11).length, 312);
   });
@@ -70,7 +73,8 @@ void main() {
     final encoder = _FakeEncoder(vectorOf(16));
     final songs = SongRepository(database, queryEncoder: encoder);
 
-    final nonsense = await songs.search('квантовый лазерный резонатор', semantic: false);
+    final nonsense =
+        await songs.search('квантовый лазерный резонатор', semantic: false);
     expect(encoder.calls, 0);
     expect(nonsense.engine, SemanticEngine.none);
     expect(nonsense.items, isEmpty);
@@ -90,16 +94,17 @@ void main() {
     expect(outcome.items, isNotEmpty);
   });
 
-  test('English and Chinese queries reach the Russian catalogue', () async {
+  test('Latin and Chinese queries no longer reach the Russian catalogue',
+      () async {
     final songs = SongRepository(database);
 
     final english = await songs.search('hope');
-    expect(english.terms, contains('надежд'));
-    expect(english.items, isNotEmpty);
+    expect(english.terms, isEmpty);
+    expect(english.items, isEmpty);
 
     final chinese = await songs.search('盼望');
-    expect(chinese.terms, contains('надежд'));
-    expect(chinese.items, isNotEmpty);
+    expect(chinese.terms, isEmpty);
+    expect(chinese.items, isEmpty);
   });
 
   test('normalized vector is its own cosine', () {

@@ -30,10 +30,6 @@
       }
     }
   },
-  "languageRu": "Русский",
-  "languageUk": "Украинский",
-  "languageRo": "Румынский",
-  "languageOs": "Осетинский",
   "recentlyOpened": "Недавно открытые",
   "recentEmpty": "Песни, которые вы открывали, появятся здесь.",
   "recentTitle": "Недавно открытые",
@@ -75,7 +71,7 @@
   "searchEngineLexical": "Поиск по словам",
   "searchFailed": "Поиск не удался",
   "searchEmptyTitle": "Ищите словами или смыслом",
-  "searchEmptySubtitle": "«прощение», «пасха», «мир в сердце», hope, grace, 希望 или номер песни.\nПоиск работает полностью офлайн.",
+  "searchEmptySubtitle": "«прощение», «пасха», «мир в сердце» или номер песни.\nПоиск работает полностью офлайн.",
   "searchNoResults": "Ничего не найдено",
   "searchNoResultsSubtitle": "Попробуйте другие слова или отключите поиск по смыслу.",
   "favoritesTitle": "Избранное",
@@ -129,12 +125,6 @@
   "themeSystem": "Система",
   "themeLight": "Светлая",
   "themeDark": "Тёмная",
-  "languageSection": "Язык",
-  "languageSystem": "Как в системе",
-  "languageRussian": "Русский",
-  "languageEnglish": "English",
-  "languageChinese": "中文",
-  "languageHint": "Интерфейс, названия сборников и тексты песен. При смене языка меняются и тексты.",
   "serverSection": "Сервер",
   "serverDescription": "Приложение работает офлайн. Сервер нужен только для синхронизации избранного и подборок и для отправки заявок редактору.",
   "apiAddress": "Адрес API",
@@ -538,6 +528,5 @@
   },
   "saveSongSettings": "Сохранить тональность и темп",
   "chordsLabel": "Аккорды",
-  "offlineVersion": "офлайн-версия",
-  "machineTranslation": "машинный перевод"
+  "offlineVersion": "офлайн-версия"
 }

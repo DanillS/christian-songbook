@@ -5,9 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'app_localizations_en.dart';
 import 'app_localizations_ru.dart';
-import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -94,11 +92,7 @@ abstract class AppLocalizations {
   ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ru'),
-    Locale('zh')
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('ru')];
 
   /// No description provided for @appTitle.
   ///
@@ -238,30 +232,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{Нет песен} =1{1 песня} few{{count} песни} many{{count} песен} other{{count} песни}}'**
   String songsCount(int count);
 
-  /// No description provided for @languageRu.
-  ///
-  /// In ru, this message translates to:
-  /// **'Русский'**
-  String get languageRu;
-
-  /// No description provided for @languageUk.
-  ///
-  /// In ru, this message translates to:
-  /// **'Украинский'**
-  String get languageUk;
-
-  /// No description provided for @languageRo.
-  ///
-  /// In ru, this message translates to:
-  /// **'Румынский'**
-  String get languageRo;
-
-  /// No description provided for @languageOs.
-  ///
-  /// In ru, this message translates to:
-  /// **'Осетинский'**
-  String get languageOs;
-
   /// No description provided for @recentlyOpened.
   ///
   /// In ru, this message translates to:
@@ -391,7 +361,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchEmptySubtitle.
   ///
   /// In ru, this message translates to:
-  /// **'«прощение», «пасха», «мир в сердце», hope, grace, 希望 или номер песни.\nПоиск работает полностью офлайн.'**
+  /// **'«прощение», «пасха», «мир в сердце» или номер песни.\nПоиск работает полностью офлайн.'**
   String get searchEmptySubtitle;
 
   /// No description provided for @searchNoResults.
@@ -585,42 +555,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Тёмная'**
   String get themeDark;
-
-  /// No description provided for @languageSection.
-  ///
-  /// In ru, this message translates to:
-  /// **'Язык'**
-  String get languageSection;
-
-  /// No description provided for @languageSystem.
-  ///
-  /// In ru, this message translates to:
-  /// **'Как в системе'**
-  String get languageSystem;
-
-  /// No description provided for @languageRussian.
-  ///
-  /// In ru, this message translates to:
-  /// **'Русский'**
-  String get languageRussian;
-
-  /// No description provided for @languageEnglish.
-  ///
-  /// In ru, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
-  /// No description provided for @languageChinese.
-  ///
-  /// In ru, this message translates to:
-  /// **'中文'**
-  String get languageChinese;
-
-  /// No description provided for @languageHint.
-  ///
-  /// In ru, this message translates to:
-  /// **'Интерфейс, названия сборников и тексты песен. При смене языка меняются и тексты.'**
-  String get languageHint;
 
   /// No description provided for @serverSection.
   ///
@@ -1623,12 +1557,6 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'офлайн-версия'**
   String get offlineVersion;
-
-  /// No description provided for @machineTranslation.
-  ///
-  /// In ru, this message translates to:
-  /// **'машинный перевод'**
-  String get machineTranslation;
 }
 
 class _AppLocalizationsDelegate
@@ -1642,7 +1570,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'ru', 'zh'].contains(locale.languageCode);
+      <String>['ru'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -1651,12 +1579,8 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
     case 'ru':
       return AppLocalizationsRu();
-    case 'zh':
-      return AppLocalizationsZh();
   }
 
   throw FlutterError(

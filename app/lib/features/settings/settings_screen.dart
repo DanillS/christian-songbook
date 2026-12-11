@@ -130,8 +130,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final pendingAsync = ref.watch(pendingSubmissionsProvider);
     final recentAsync = ref.watch(recentSongsProvider);
     final updateState = ref.watch(updateControllerProvider);
-    final localeCode =
-        ref.watch(localeControllerProvider)?.languageCode ?? 'system';
     final version = ref.watch(appVersionProvider).valueOrNull ?? '…';
 
     ref.listen(serverSessionProvider, (previous, next) {
@@ -194,57 +192,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     onSelectionChanged: (selection) => ref
                         .read(themeModeProvider.notifier)
                         .set(selection.first),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.languageSection, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.languageHint,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    value: localeCode,
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.translate),
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'system',
-                        child: Text(l10n.languageSystem),
-                      ),
-                      DropdownMenuItem(
-                        value: 'ru',
-                        child: Text(l10n.languageRussian),
-                      ),
-                      DropdownMenuItem(
-                        value: 'en',
-                        child: Text(l10n.languageEnglish),
-                      ),
-                      DropdownMenuItem(
-                        value: 'zh',
-                        child: Text(l10n.languageChinese),
-                      ),
-                    ],
-                    onChanged: (value) {
-                      if (value != null) {
-                        ref
-                            .read(localeControllerProvider.notifier)
-                            .setCode(value);
-                      }
-                    },
                   ),
                 ],
               ),

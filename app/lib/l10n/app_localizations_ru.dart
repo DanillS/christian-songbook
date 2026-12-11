@@ -90,18 +90,6 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get languageRu => 'Русский';
-
-  @override
-  String get languageUk => 'Украинский';
-
-  @override
-  String get languageRo => 'Румынский';
-
-  @override
-  String get languageOs => 'Осетинский';
-
-  @override
   String get recentlyOpened => 'Недавно открытые';
 
   @override
@@ -180,7 +168,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get searchEmptySubtitle =>
-      '«прощение», «пасха», «мир в сердце», hope, grace, 希望 или номер песни.\nПоиск работает полностью офлайн.';
+      '«прощение», «пасха», «мир в сердце» или номер песни.\nПоиск работает полностью офлайн.';
 
   @override
   String get searchNoResults => 'Ничего не найдено';
@@ -296,25 +284,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get themeDark => 'Тёмная';
-
-  @override
-  String get languageSection => 'Язык';
-
-  @override
-  String get languageSystem => 'Как в системе';
-
-  @override
-  String get languageRussian => 'Русский';
-
-  @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageChinese => '中文';
-
-  @override
-  String get languageHint =>
-      'Интерфейс, названия сборников и тексты песен. При смене языка меняются и тексты.';
 
   @override
   String get serverSection => 'Сервер';
@@ -894,7 +863,4 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get offlineVersion => 'офлайн-версия';
-
-  @override
-  String get machineTranslation => 'машинный перевод';
 }

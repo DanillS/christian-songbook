@@ -56,24 +56,6 @@
       "number_base": 5000
     },
     {
-      "id": 7,
-      "title": "Тукэ гилябарав Дэйвла",
-      "prefix": "TG",
-      "language": "os",
-      "description": "Осетинский сборник духовных песен «Тукэ гилябарав Дэйвла».",
-      "catalog": "collections/07-tuke-gilyabarav-deyvla.json",
-      "number_base": 6000
-    },
-    {
-      "id": 8,
-      "title": "Нэйвэ гиля",
-      "prefix": "NG",
-      "language": "os",
-      "description": "Осетинский сборник духовных песен «Нэйвэ гиля».",
-      "catalog": "collections/08-neyve-gilya.json",
-      "number_base": 7000
-    },
-    {
       "id": 9,
       "title": "Утро жизни",
       "prefix": "UL",
@@ -81,42 +63,6 @@
       "description": "Детский сборник духовных песен «Утро жизни».",
       "catalog": "collections/09-utro-zhizni.json",
       "number_base": 8000
-    },
-    {
-      "id": 10,
-      "title": "Пісні спасенних",
-      "prefix": "PS",
-      "language": "uk",
-      "description": "Український збірник духовних пісень «Пісні спасенних».",
-      "catalog": "collections/10-pisni-spasennyh.json",
-      "number_base": 9000
-    },
-    {
-      "id": 11,
-      "title": "Razele Cerului",
-      "prefix": "RC",
-      "language": "ro",
-      "description": "Culegere de cântări creștine „Razele Cerului”.",
-      "catalog": "collections/11-razele-cerului.json",
-      "number_base": 10000
-    },
-    {
-      "id": 12,
-      "title": "Мої джерела - у Христі",
-      "prefix": "MD",
-      "language": "uk",
-      "description": "Український збірник духовних пісень «Мої джерела — у Христі».",
-      "catalog": "collections/12-moi-dzherela-u-hristi.json",
-      "number_base": 11000
-    },
-    {
-      "id": 13,
-      "title": "Осетинский сборник",
-      "prefix": "OS",
-      "language": "os",
-      "description": "Сборник духовных песен на осетинском языке.",
-      "catalog": "collections/13-osetinskiy-sbornik.json",
-      "number_base": 12000
     }
   ]
 }

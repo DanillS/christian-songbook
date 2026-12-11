@@ -24,40 +24,19 @@ export '../core/api/server_session.dart'
 final databaseProvider =
     Provider<AppDatabase>((ref) => throw UnimplementedError());
 
-/// Language used for translated song titles and lyrics (ru/en/zh).
-/// Changing the interface language rebuilds every repository so lists and the
-/// open song screen switch language immediately.
-final contentLocaleProvider = Provider<String>((ref) {
-  final selected = ref.watch(localeControllerProvider)?.languageCode;
-  final code = selected ??
-      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-  return switch (code) {
-    'en' => 'en',
-    'zh' => 'zh',
-    _ => 'ru',
-  };
-});
-
 final songRepositoryProvider = Provider<SongRepository>(
   (ref) => SongRepository(
     ref.watch(databaseProvider),
-    locale: ref.watch(contentLocaleProvider),
     queryEncoder: EmbeddingService.instance,
   ),
 );
 
 final favoriteRepositoryProvider = Provider<FavoriteRepository>(
-  (ref) => FavoriteRepository(
-    ref.watch(databaseProvider),
-    locale: ref.watch(contentLocaleProvider),
-  ),
+  (ref) => FavoriteRepository(ref.watch(databaseProvider)),
 );
 
 final activityRepositoryProvider = Provider<ActivityRepository>(
-  (ref) => ActivityRepository(
-    ref.watch(databaseProvider),
-    locale: ref.watch(contentLocaleProvider),
-  ),
+  (ref) => ActivityRepository(ref.watch(databaseProvider)),
 );
 
 final notePackServiceProvider = Provider<NotePackService>(
@@ -73,10 +52,7 @@ final appVersionProvider = FutureProvider<String>(
 );
 
 final setlistRepositoryProvider = Provider<SetlistRepository>(
-  (ref) => SetlistRepository(
-    ref.watch(databaseProvider),
-    locale: ref.watch(contentLocaleProvider),
-  ),
+  (ref) => SetlistRepository(ref.watch(databaseProvider)),
 );
 
 final submissionRepositoryProvider = Provider<SubmissionRepository>(
@@ -135,7 +111,8 @@ final songOverrideProvider = FutureProvider.family<SongOverride?, int>(
   (ref, number) => ref.watch(activityRepositoryProvider).override(number),
 );
 
-final performancesProvider = FutureProvider.family<List<PerformanceRecord>, int>(
+final performancesProvider =
+    FutureProvider.family<List<PerformanceRecord>, int>(
   (ref, number) => ref.watch(activityRepositoryProvider).performances(number),
 );
 
@@ -190,43 +167,6 @@ class ThemeModeController extends StateNotifier<ThemeMode> {
 
 final themeModeProvider = StateNotifierProvider<ThemeModeController, ThemeMode>(
   (ref) => ThemeModeController(),
-);
-
-/// Persisted interface locale.  `null` means "follow the system locale".
-class LocaleController extends StateNotifier<Locale?> {
-  LocaleController() : super(null) {
-    _load();
-  }
-
-  static const String _key = 'app_locale';
-  static const List<Locale> supported = [
-    Locale('ru'),
-    Locale('en'),
-    Locale('zh'),
-  ];
-
-  Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getString(_key);
-    if (stored == null || stored == 'system') return;
-    state = Locale(stored);
-  }
-
-  Future<void> setCode(String code) async {
-    final prefs = await SharedPreferences.getInstance();
-    if (code == 'system') {
-      state = null;
-      await prefs.setString(_key, 'system');
-      return;
-    }
-    state = Locale(code);
-    await prefs.setString(_key, code);
-  }
-}
-
-final localeControllerProvider =
-    StateNotifierProvider<LocaleController, Locale?>(
-  (ref) => LocaleController(),
 );
 
 class UpdateController extends StateNotifier<AsyncValue<UpdateCheck?>> {

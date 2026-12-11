@@ -28,13 +28,7 @@ BOOKS = [
     (4, "Держись Христа", "DH", "ru", "04-derzhis-hrista"),
     (5, "Песни Юности. Том 1", "PY", "ru", "05-pesni-yunosti-tom-1"),
     (6, "Юность Иисусу", "YI", "ru", "06-yunost-iisusu"),
-    (7, "Тукэ гилябарав Дэйвла", "TG", "os", "07-tuke-gilyabarav-deyvla"),
-    (8, "Нэйвэ гиля", "NG", "os", "08-neyve-gilya"),
     (9, "Утро жизни", "UL", "ru", "09-utro-zhizni"),
-    (10, "Пісні спасенних", "PS", "uk", "10-pisni-spasennyh"),
-    (11, "Razele Cerului", "RC", "ro", "11-razele-cerului"),
-    (12, "Мої джерела - у Христі", "MD", "uk", "12-moi-dzherela-u-hristi"),
-    (13, "Осетинский сборник", "OS", "os", "13-osetinskiy-sbornik"),
 ]
 
 OBJ_RE = re.compile(r"# Object: (\{.*\})\s*$")

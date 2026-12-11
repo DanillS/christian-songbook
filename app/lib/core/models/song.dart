@@ -90,7 +90,6 @@ class SongDetail {
     this.audioAsset,
     this.sheetAsset,
     this.credit,
-    this.translated = false,
   });
 
   final SongSummary summary;
@@ -101,10 +100,6 @@ class SongDetail {
   final String? audioAsset;
   final String? sheetAsset;
   final String? credit;
-
-  /// True when [stanzas] and the title come from the pre-built translation
-  /// for the current interface language instead of the original text.
-  final bool translated;
 
   int get number => summary.number;
   String get title => summary.title;
@@ -182,5 +177,9 @@ List<String> parseChords(String? raw) {
   } on FormatException {
     // fall through
   }
-  return raw.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+  return raw
+      .split(',')
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
 }

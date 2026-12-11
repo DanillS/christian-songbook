@@ -20,11 +20,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 1);
-    expect(find.textContaining('Could not start the app'), findsOneWidget);
+    expect(
+        find.textContaining('Не удалось запустить приложение'), findsOneWidget);
     expect(find.textContaining('No space left on device'), findsOneWidget);
-    expect(find.textContaining('Retry'), findsOneWidget);
+    expect(find.textContaining('Повторить'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Retry'));
+    await tester.tap(find.textContaining('Повторить'));
     await tester.pumpAndSettle();
     expect(attempts, 2);
     expect(find.textContaining('No space left on device'), findsOneWidget);

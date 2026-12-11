@@ -162,7 +162,8 @@ class _SongScreenState extends ConsumerState<SongScreen> {
   }
 
   Future<void> _editNote(SongDetail song) async {
-    final current = await ref.read(activityRepositoryProvider).note(song.number);
+    final current =
+        await ref.read(activityRepositoryProvider).note(song.number);
     if (!mounted) return;
     final controller = TextEditingController(text: current ?? '');
     final l10n = context.l10n;
@@ -357,8 +358,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
     );
     final prefix = _prefix(song);
     final packInfo = ref.watch(notePackInfoProvider(prefix)).valueOrNull;
-    final noteText =
-        ref.watch(songNoteProvider(widget.songNumber)).valueOrNull;
+    final noteText = ref.watch(songNoteProvider(widget.songNumber)).valueOrNull;
 
     final bookTitle = song.summary.bookTitle == null
         ? null
@@ -528,23 +528,6 @@ class _SongScreenState extends ConsumerState<SongScreen> {
               height: 1.2,
             ),
           ),
-          if (song.translated) ...[
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                Icon(
-                  Icons.translate,
-                  size: 14,
-                  color: muted,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  l10n.machineTranslation,
-                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
-                ),
-              ],
-            ),
-          ],
           const SizedBox(height: 8),
           Text(
             song.summary.tags
@@ -584,8 +567,7 @@ class _SongScreenState extends ConsumerState<SongScreen> {
                 ],
                 if (notes.isNotEmpty)
                   ActionChip(
-                    avatar:
-                        const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                    avatar: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                     label: Text(l10n.notesCount(notes.length)),
                     onPressed: () => _openNotes(song, notes),
                   )
@@ -727,8 +709,7 @@ class _StageBar extends StatelessWidget {
           children: [
             IconButton(
               color: Colors.white,
-              tooltip:
-                  autoScroll ? l10n.autoscrollStop : l10n.autoscrollStart,
+              tooltip: autoScroll ? l10n.autoscrollStop : l10n.autoscrollStart,
               onPressed: onToggleScroll,
               icon: Icon(
                 autoScroll ? Icons.pause_circle : Icons.play_circle,
@@ -930,7 +911,8 @@ class _PerformanceSheet extends ConsumerWidget {
                     itemBuilder: (context, index) {
                       final item = items[index];
                       final date = item.performedAt.toLocal();
-                      final formatted = '${date.day.toString().padLeft(2, '0')}.'
+                      final formatted =
+                          '${date.day.toString().padLeft(2, '0')}.'
                           '${date.month.toString().padLeft(2, '0')}.'
                           '${date.year}';
                       return ListTile(

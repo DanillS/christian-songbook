@@ -282,6 +282,54 @@ class AppDatabase {
         vector  BLOB    NOT NULL
       )
     ''');
+
+    // Translations were removed together with the multilingual interface.
+    // Dropping the table also frees the space used by the old offline packs.
+    db.execute('DROP TABLE IF EXISTS song_translation');
+  }
+
+  /// Saves rows that point at songs missing from the new content pack.
+  ///
+  /// The app cannot display those songs any more, but a note or a setlist entry
+  /// may still be valuable.  The backup is best-effort and never blocks a
+  /// content update.
+  void _backupRemovedUserData() {
+    const tables = [
+      'favorite',
+      'collection_item',
+      'note',
+      'recent_song',
+      'song_override',
+      'performance',
+    ];
+    final removed = <String, List<Map<String, Object?>>>{};
+    for (final table in tables) {
+      final rows = db.select(
+        'SELECT * FROM $table WHERE song_id NOT IN (SELECT id FROM song)',
+      );
+      if (rows.isNotEmpty) {
+        removed[table] = [
+          for (final row in rows) Map<String, Object?>.from(row),
+        ];
+      }
+    }
+    if (removed.isEmpty) return;
+    try {
+      final file = File('$path.removed-user-data.json');
+      file.writeAsStringSync(
+        jsonEncode({
+          'created_at': DateTime.now().toIso8601String(),
+          'tables': removed,
+        }),
+      );
+      debugPrint(
+        'songbook.database: saved user data for removed songs to ${file.path}',
+      );
+    } on Object catch (error) {
+      debugPrint(
+        'songbook.database: could not back up removed user data: $error',
+      );
+    }
   }
 
   /// Replaces content tables from the shipped seed, keeping user tables.
@@ -306,12 +354,6 @@ class AppDatabase {
             "WHERE type = 'table' AND name = 'book'",
           )
           .isNotEmpty;
-      final seedHasTranslations = db
-          .select(
-            "SELECT 1 FROM content_seed.sqlite_master "
-            "WHERE type = 'table' AND name = 'song_translation'",
-          )
-          .isNotEmpty;
 
       db.execute('BEGIN IMMEDIATE');
       try {
@@ -320,7 +362,6 @@ class AppDatabase {
           'song_tag',
           'song_term',
           'song_norm',
-          'song_translation',
           'stanza',
           'song_fts',
           'song',
@@ -371,13 +412,6 @@ class AppDatabase {
           'INSERT INTO stanza(song_id, position, type, text) '
           'SELECT song_id, position, type, text FROM content_seed.stanza',
         );
-        if (seedHasTranslations) {
-          db.execute(
-            'INSERT INTO song_translation(song_id, locale, title, body, engine, updated_at) '
-            'SELECT song_id, locale, title, body, engine, updated_at '
-            'FROM content_seed.song_translation',
-          );
-        }
         db.execute(
             'INSERT INTO tag(id, slug, title) SELECT id, slug, title FROM content_seed.tag');
         db.execute(
@@ -401,7 +435,10 @@ class AppDatabase {
         );
 
         // Removed songs (e.g. the old demo catalog) must not leave dangling
-        // favourites, setlist entries or notes behind.
+        // favourites, setlist entries or notes behind.  Keep a JSON copy next
+        // to the database first: deleting six collections must not silently
+        // destroy a user's notes.
+        _backupRemovedUserData();
         for (final table in const [
           'favorite',
           'collection_item',

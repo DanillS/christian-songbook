@@ -108,17 +108,13 @@ class StartupError extends StatelessWidget {
                       const Icon(Icons.storage_outlined, size: 48),
                       const SizedBox(height: 16),
                       Text(
-                        'Не удалось запустить приложение /\n'
-                        'Could not start the app /\n'
-                        '无法启动应用',
+                        'Не удалось запустить приложение',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleMedium,
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Проверьте свободное место на устройстве и повторите. /\n'
-                        'Check the free storage space and try again. /\n'
-                        '请检查设备上的可用存储空间，然后重试。',
+                        'Проверьте свободное место на устройстве и повторите.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium,
                       ),
@@ -131,7 +127,7 @@ class StartupError extends StatelessWidget {
                       const SizedBox(height: 20),
                       FilledButton(
                         onPressed: onRetry,
-                        child: const Text('Повторить / Retry / 重试'),
+                        child: const Text('Повторить'),
                       ),
                     ],
                   ),

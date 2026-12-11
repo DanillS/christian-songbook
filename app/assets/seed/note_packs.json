@@ -63,15 +63,6 @@
       "bytes": 1651441,
       "url": "notes-UL.zip",
       "sha256": "0874d83f7d1f11234727fd8e1fe8daff1264ed0d464a6c728901cec7155fc89d"
-    },
-    {
-      "prefix": "PS",
-      "bundled": false,
-      "songs": 1,
-      "files": 1,
-      "bytes": 424375,
-      "url": "notes-PS.zip",
-      "sha256": "34e4cace1336a4128c0d008018e3a93fec14f1b73925496adfaeb5640a1e10a0"
     }
   ]
 }

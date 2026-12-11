@@ -61,18 +61,6 @@ CREATE TABLE IF NOT EXISTS stanza (
   PRIMARY KEY (song_id, position)
 );
 
-CREATE TABLE IF NOT EXISTS song_translation (
-  song_id    INTEGER NOT NULL REFERENCES song(id) ON DELETE CASCADE,
-  locale     TEXT    NOT NULL,
-  title      TEXT    NOT NULL,
-  body       TEXT    NOT NULL,
-  engine     TEXT    NOT NULL DEFAULT 'google',
-  updated_at INTEGER NOT NULL,
-  PRIMARY KEY (song_id, locale)
-);
-CREATE INDEX IF NOT EXISTS song_translation_locale_idx
-  ON song_translation(locale, song_id);
-
 CREATE TABLE IF NOT EXISTS tag (
   id    INTEGER PRIMARY KEY AUTOINCREMENT,
   slug  TEXT NOT NULL UNIQUE,
@@ -233,30 +221,6 @@ def embedding_tables(
     return len(rows)
 
 
-def read_translations(db_path: Path) -> list[tuple[int, str, str, str, str, int]]:
-    """Reads translations from an existing seed before it is rebuilt.
-
-    `song_translation` is produced by `tools/translate_songs.py`, not by this
-    builder.  Rebuilding the seed in place must not drop the 12k+ RU/EN/ZH
-    rows, otherwise the app silently falls back to the original lyrics.
-    """
-    if not db_path.exists():
-        return []
-    try:
-        source = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-    except sqlite3.Error:
-        return []
-    try:
-        return source.execute(
-            "SELECT song_id, locale, title, body, engine, updated_at"
-            " FROM song_translation"
-        ).fetchall()
-    except sqlite3.Error:
-        return []
-    finally:
-        source.close()
-
-
 def build_seed(
     catalog: Catalog,
     out_dir: Path,
@@ -270,7 +234,6 @@ def build_seed(
 ) -> Path:
     out_dir.mkdir(parents=True, exist_ok=True)
     db_path = out_dir / db_name
-    preserved_translations = read_translations(db_path)
     if db_path.exists():
         db_path.unlink()
 
@@ -358,15 +321,6 @@ def build_seed(
             conn.execute(
                 "INSERT INTO song_fts(rowid, title, body) VALUES (?, ?, ?)",
                 (song.number, song.title, song.body),
-            )
-
-        if preserved_translations:
-            conn.executemany(
-                "INSERT OR REPLACE INTO song_translation"
-                "(song_id, locale, title, body, engine, updated_at)"
-                " SELECT ?, ?, ?, ?, ?, ?"
-                " WHERE EXISTS (SELECT 1 FROM song WHERE id = ?)",
-                [row + (row[0],) for row in preserved_translations],
             )
 
         tfidf_tables(conn, catalog)
